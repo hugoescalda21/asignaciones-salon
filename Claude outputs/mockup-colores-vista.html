@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup · Colores de la vista</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #E7E9EC; color: #1d2329; }
+  header.top { padding: 22px 20px 8px; max-width: 1500px; margin: 0 auto; }
+  header.top h1 { margin: 0 0 4px; font-size: 22px; }
+  header.top p { margin: 0; color: #56616b; font-size: 14px; line-height: 1.5; max-width: 780px; }
+  .bar { display: flex; gap: 8px; flex-wrap: wrap; padding: 12px 20px; max-width: 1500px; margin: 0 auto; }
+  .bar button { border: 1px solid #c9ced3; background: #fff; border-radius: 999px; padding: 7px 14px; font: 600 13px system-ui; cursor: pointer; color: #1d2329; }
+  .bar button.on { background: #1d2329; color: #fff; border-color: #1d2329; }
+  .row { display: flex; gap: 22px; overflow-x: auto; padding: 10px 20px 30px; max-width: 1500px; margin: 0 auto; scroll-snap-type: x mandatory; }
+  .col { flex: 0 0 auto; scroll-snap-align: center; }
+  .col h2 { font-size: 15px; margin: 0 0 2px; }
+  .col .sub { font-size: 12.5px; color: #56616b; margin: 0 0 10px; max-width: 340px; min-height: 34px; }
+  .phone { width: 340px; height: 700px; border-radius: 34px; border: 9px solid #111; overflow: hidden; position: relative; background: var(--bg); color: var(--ink); box-shadow: 0 12px 34px rgba(0,0,0,.18); }
+  .scr { height: 100%; overflow-y: auto; padding-bottom: 76px; }
+  .scr::-webkit-scrollbar { width: 0; }
+  @media (max-width: 420px) { .phone { width: calc(100vw - 40px); } }
+
+  /* ---------- componentes (usan los tokens de cada estilo) ---------- */
+  .ah { padding: 16px 16px 10px; display: flex; align-items: center; gap: 10px; background: var(--head-bg); color: var(--head-ink); }
+  .ah .logo { width: 34px; height: 34px; border-radius: var(--r-s); background: var(--logo-bg); display: grid; place-items: center; font-weight: 800; color: var(--logo-ink); font-size: 15px; }
+  .ah b { display: block; font-size: 15px; }
+  .ah small { font-size: 12px; opacity: .8; }
+  .ah .bell { margin-left: auto; width: 34px; height: 34px; border-radius: 50%; background: var(--bell-bg); display: grid; place-items: center; font-size: 15px; }
+  .hello { padding: 14px 16px 2px; font-size: 13.5px; color: var(--ink-soft); }
+  .hello b { color: var(--ink); font-size: 20px; display: block; margin-top: 2px; }
+  .hero { margin: 12px 14px; border-radius: var(--r-l); padding: 16px; background: var(--hero-bg); color: var(--hero-ink); box-shadow: var(--hero-sh); position: relative; overflow: hidden; }
+  .hero .k { font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; opacity: .85; }
+  .hero .when { font-size: 22px; font-weight: 800; margin: 4px 0 10px; }
+  .hero .rl { display: flex; align-items: center; gap: 10px; background: var(--hero-chip); border-radius: var(--r-m); padding: 9px 10px; }
+  .hero .ic { width: 36px; height: 36px; border-radius: var(--r-s); display: grid; place-items: center; background: var(--hero-ic-bg); font-size: 18px; flex-shrink: 0; }
+  .hero .rl b { display: block; font-size: 14.5px; }
+  .hero .rl small { font-size: 12px; opacity: .85; }
+  .hero .top2 { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .hero .cd { white-space: nowrap; flex-shrink: 0; background: var(--hero-chip); border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 700; }
+  .deco { position: absolute; right: -30px; bottom: -40px; width: 140px; height: 140px; border-radius: 50%; background: var(--deco); pointer-events: none; }
+  .sec-t { display: flex; align-items: center; justify-content: space-between; padding: 12px 18px 6px; font-size: 13px; font-weight: 700; color: var(--ink-soft); text-transform: var(--sec-case); letter-spacing: var(--sec-ls); }
+  .sec-t a { color: var(--accent); font-size: 12.5px; text-decoration: none; text-transform: none; letter-spacing: 0; }
+  .card { margin: 0 14px 10px; background: var(--surface); border-radius: var(--r-m); box-shadow: var(--sh); border: var(--card-border); overflow: hidden; }
+  .as { display: flex; gap: 11px; align-items: center; padding: 11px 12px; border-top: 1px solid var(--line); }
+  .as:first-child { border-top: none; }
+  .as .ic { width: 38px; height: 38px; border-radius: var(--r-s); display: grid; place-items: center; font-size: 17px; flex-shrink: 0; }
+  .as b { display: block; font-size: 14px; }
+  .as small { color: var(--ink-soft); font-size: 12px; }
+  .as .dt { margin-left: auto; text-align: right; font-size: 12px; color: var(--ink-soft); flex-shrink: 0; }
+  .as .dt b { color: var(--ink); font-size: 15px; }
+  .sal { padding: 12px; display: flex; gap: 12px; }
+  .sal .day { width: 50px; border-radius: var(--r-s); background: var(--day-bg); color: var(--day-ink); text-align: center; padding: 6px 0; flex-shrink: 0; }
+  .sal .day small { display: block; font-size: 10.5px; font-weight: 700; text-transform: uppercase; }
+  .sal .day b { font-size: 20px; }
+  .sal .t b { font-size: 14px; display: block; }
+  .sal .t small { color: var(--ink-soft); font-size: 12px; display: block; margin-top: 1px; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 7px; }
+  .chip { font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: var(--chip-bg); color: var(--chip-ink); }
+  .prog { padding: 4px 12px 10px; }
+  .ph { font-size: 11.5px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; padding: 8px 10px; border-radius: var(--r-s); margin-top: 8px; }
+  .pr { display: flex; justify-content: space-between; font-size: 13px; padding: 7px 4px; border-bottom: 1px dashed var(--line); }
+  .pr span:last-child { color: var(--ink-soft); }
+  .an { padding: 12px; display: flex; gap: 10px; }
+  .an .bar2 { width: 4px; border-radius: 4px; background: var(--an); flex-shrink: 0; }
+  .an b { font-size: 14px; display: block; }
+  .an small { color: var(--ink-soft); font-size: 12.5px; line-height: 1.4; }
+  .an .pin { font-size: 11px; font-weight: 700; color: var(--an); }
+  .tabs { position: absolute; left: 0; right: 0; bottom: 0; height: 64px; background: var(--tabs-bg); border-top: 1px solid var(--line); display: flex; backdrop-filter: blur(8px); }
+  .tabs div { flex: 1; text-align: center; font-size: 10.5px; font-weight: 600; color: var(--ink-soft); padding-top: 9px; }
+  .tabs div i { font-style: normal; display: block; font-size: 18px; margin-bottom: 2px; }
+  .tabs div.on { color: var(--accent); }
+  .tabs div.on i { background: var(--tab-on); border-radius: 999px; width: 46px; margin: 0 auto 2px; padding: 1px 0; }
+
+  /* ---------- colores por rol y sección ---------- */
+  .r-mic { background: var(--c-mic-bg); color: var(--c-mic); }
+  .r-son { background: var(--c-son-bg); color: var(--c-son); }
+  .r-aco { background: var(--c-aco-bg); color: var(--c-aco); }
+  .r-lec { background: var(--c-lec-bg); color: var(--c-lec); }
+  .s-tes { background: var(--c-tes-bg); color: var(--c-tes); }
+  .s-mae { background: var(--c-mae-bg); color: var(--c-mae); }
+  .s-vid { background: var(--c-vid-bg); color: var(--c-vid); }
+
+  /* ---------- ACTUAL ---------- */
+  .t-actual { --bg:#EDEFEF; --surface:#fff; --ink:#212C34; --ink-soft:#5C6B74; --line:#DDE1E2; --accent:#A9822F;
+    --head-bg:#fff; --head-ink:#212C34; --logo-bg:#212C34; --logo-ink:#fff; --bell-bg:#EDEFEF;
+    --hero-bg:linear-gradient(135deg,#3A4A55,#4A5D69); --hero-ink:#fff; --hero-chip:rgba(255,255,255,.12); --hero-ic-bg:rgba(255,255,255,.15); --hero-sh:none; --deco:transparent;
+    --r-s:4px; --r-m:8px; --r-l:8px; --sh:0 1px 2px rgba(33,44,52,.05),0 2px 6px rgba(33,44,52,.05); --card-border:none;
+    --sec-case:uppercase; --sec-ls:.06em; --day-bg:#EDEFEF; --day-ink:#212C34; --chip-bg:#EDEFEF; --chip-ink:#5C6B74; --an:#A9822F;
+    --tabs-bg:#fff; --tab-on:transparent;
+    --c-mic:#B4633F; --c-mic-bg:#F3ECE8; --c-son:#3E6B8A; --c-son-bg:#E9EEF2; --c-aco:#7A8C63; --c-aco-bg:#EEF0EA; --c-lec:#8C5A6E; --c-lec-bg:#F1EBEE;
+    --c-tes:#3B8178; --c-tes-bg:#E8F0EF; --c-mae:#986F27; --c-mae-bg:#F3EEE5; --c-vid:#B85C3E; --c-vid-bg:#F4ECE9; }
+  .dark .t-actual { --bg:#12181D; --surface:#1B242B; --ink:#E9EEF1; --ink-soft:#AAB8C1; --line:#2D3A44; --accent:#C9A24B;
+    --head-bg:#1B242B; --head-ink:#E9EEF1; --logo-bg:#E9EEF1; --logo-ink:#12181D; --bell-bg:#26333D; --hero-bg:linear-gradient(135deg,#26333D,#33454F);
+    --day-bg:#26333D; --day-ink:#E9EEF1; --chip-bg:#26333D; --chip-ink:#AAB8C1; --tabs-bg:#1B242B;
+    --c-mic-bg:#2E2723; --c-son-bg:#222D35; --c-aco-bg:#262B22; --c-lec-bg:#2B2328; --c-tes-bg:#1F2E2C; --c-mae-bg:#2C281F; --c-vid-bg:#2E2420; }
+
+  /* ---------- A · MODERNO AZUL ---------- */
+  .t-a { --bg:#F2F5FB; --surface:#fff; --ink:#0F1B2D; --ink-soft:#5A6B82; --line:#E3E9F2; --accent:#2563EB;
+    --head-bg:#fff; --head-ink:#0F1B2D; --logo-bg:#2563EB; --logo-ink:#fff; --bell-bg:#EEF3FF;
+    --hero-bg:linear-gradient(135deg,#1D4ED8 0%,#3B82F6 100%); --hero-ink:#fff; --hero-chip:rgba(255,255,255,.16); --hero-ic-bg:#fff; --hero-sh:0 10px 24px rgba(37,99,235,.32); --deco:rgba(255,255,255,.10);
+    --r-s:12px; --r-m:16px; --r-l:22px; --sh:0 1px 2px rgba(15,27,45,.04),0 6px 18px rgba(15,27,45,.06); --card-border:none;
+    --sec-case:none; --sec-ls:0; --day-bg:#EEF3FF; --day-ink:#1D4ED8; --chip-bg:#EEF3FF; --chip-ink:#1D4ED8; --an:#F59E0B;
+    --tabs-bg:rgba(255,255,255,.92); --tab-on:#E0EAFF;
+    --c-mic:#EA580C; --c-mic-bg:#FFEDD5; --c-son:#2563EB; --c-son-bg:#DBEAFE; --c-aco:#059669; --c-aco-bg:#D1FAE5; --c-lec:#9333EA; --c-lec-bg:#F3E8FF;
+    --c-tes:#0E7490; --c-tes-bg:#CFFAFE; --c-mae:#B45309; --c-mae-bg:#FEF3C7; --c-vid:#BE123C; --c-vid-bg:#FFE4E6; }
+  .dark .t-a { --bg:#0B1220; --surface:#131C2E; --ink:#E8EEF8; --ink-soft:#94A3B8; --line:#22304A; --accent:#60A5FA;
+    --head-bg:#131C2E; --head-ink:#E8EEF8; --bell-bg:#1C2940; --hero-bg:linear-gradient(135deg,#1E3A8A,#2563EB); --hero-sh:0 10px 24px rgba(0,0,0,.4);
+    --day-bg:#1C2940; --day-ink:#93C5FD; --chip-bg:#1C2940; --chip-ink:#93C5FD; --tabs-bg:rgba(19,28,46,.95); --tab-on:#1E3A8A;
+    --c-mic:#FB923C; --c-mic-bg:#3A2415; --c-son:#60A5FA; --c-son-bg:#172B4D; --c-aco:#34D399; --c-aco-bg:#113227; --c-lec:#C084FC; --c-lec-bg:#2C1A42;
+    --c-tes:#22D3EE; --c-tes-bg:#0F2F36; --c-mae:#FBBF24; --c-mae-bg:#352A12; --c-vid:#FB7185; --c-vid-bg:#3A1720; }
+
+  /* ---------- B · CÁLIDO ---------- */
+  .t-b { --bg:#F7F5F0; --surface:#fff; --ink:#1F2A26; --ink-soft:#66736D; --line:#ECE7DD; --accent:#0F8A6A;
+    --head-bg:#0F8A6A; --head-ink:#fff; --logo-bg:#fff; --logo-ink:#0F8A6A; --bell-bg:rgba(255,255,255,.18);
+    --hero-bg:linear-gradient(140deg,#FFFFFF 0%,#FFF4EC 100%); --hero-ink:#1F2A26; --hero-chip:#fff; --hero-ic-bg:#FFE3D3; --hero-sh:0 8px 22px rgba(120,80,40,.12); --deco:rgba(255,122,89,.12);
+    --r-s:14px; --r-m:18px; --r-l:24px; --sh:0 2px 10px rgba(80,60,30,.07); --card-border:none;
+    --sec-case:none; --sec-ls:0; --day-bg:#E3F4EE; --day-ink:#0F6E55; --chip-bg:#E3F4EE; --chip-ink:#0F6E55; --an:#FF7A59;
+    --tabs-bg:#fff; --tab-on:#E3F4EE;
+    --c-mic:#E4572E; --c-mic-bg:#FFE8DF; --c-son:#0F8A6A; --c-son-bg:#DDF3EB; --c-aco:#C68A12; --c-aco-bg:#FDF1D6; --c-lec:#7C5CC4; --c-lec-bg:#EEE8FA;
+    --c-tes:#0F8A6A; --c-tes-bg:#DDF3EB; --c-mae:#C68A12; --c-mae-bg:#FDF1D6; --c-vid:#E4572E; --c-vid-bg:#FFE8DF; }
+  .t-b .hero { border: 1px solid #F6E3D4; }
+  .dark .t-b { --bg:#101614; --surface:#18211E; --ink:#EAF1EE; --ink-soft:#9FB0A9; --line:#26322E; --accent:#34C79D;
+    --head-bg:#0B5E49; --hero-bg:linear-gradient(140deg,#1D2824,#2A2320); --hero-ink:#EAF1EE; --hero-chip:#18211E; --hero-ic-bg:#3A261D; --hero-sh:0 8px 22px rgba(0,0,0,.4);
+    --day-bg:#15372D; --day-ink:#6EE0BD; --chip-bg:#15372D; --chip-ink:#6EE0BD; --tabs-bg:#18211E; --tab-on:#15372D;
+    --c-mic:#FF8A65; --c-mic-bg:#3A221A; --c-son:#34C79D; --c-son-bg:#15372D; --c-aco:#F2B84B; --c-aco-bg:#372B12; --c-lec:#A98BF0; --c-lec-bg:#291F42;
+    --c-tes:#34C79D; --c-tes-bg:#15372D; --c-mae:#F2B84B; --c-mae-bg:#372B12; --c-vid:#FF8A65; --c-vid-bg:#3A221A; }
+  .dark .t-b .hero { border-color: #33403B; }
+
+  /* ---------- C · VIBRANTE ---------- */
+  .t-c { --bg:#F4F2FF; --surface:#fff; --ink:#1A1433; --ink-soft:#655E85; --line:#E8E4F7; --accent:#7C3AED;
+    --head-bg:linear-gradient(120deg,#6D28D9,#4F46E5 60%,#2563EB); --head-ink:#fff; --logo-bg:rgba(255,255,255,.2); --logo-ink:#fff; --bell-bg:rgba(255,255,255,.2);
+    --hero-bg:linear-gradient(135deg,#7C3AED 0%,#DB2777 100%); --hero-ink:#fff; --hero-chip:rgba(255,255,255,.18); --hero-ic-bg:#fff; --hero-sh:0 12px 28px rgba(124,58,237,.38); --deco:rgba(255,255,255,.14);
+    --r-s:14px; --r-m:20px; --r-l:26px; --sh:0 6px 20px rgba(76,29,149,.08); --card-border:none;
+    --sec-case:none; --sec-ls:0; --day-bg:linear-gradient(160deg,#7C3AED,#4F46E5); --day-ink:#fff; --chip-bg:#EDE9FE; --chip-ink:#6D28D9; --an:#DB2777;
+    --tabs-bg:rgba(255,255,255,.9); --tab-on:linear-gradient(120deg,#EDE9FE,#FCE7F3);
+    --c-mic:#fff; --c-mic-bg:linear-gradient(135deg,#F97316,#EF4444); --c-son:#fff; --c-son-bg:linear-gradient(135deg,#3B82F6,#6366F1); --c-aco:#fff; --c-aco-bg:linear-gradient(135deg,#10B981,#14B8A6); --c-lec:#fff; --c-lec-bg:linear-gradient(135deg,#A855F7,#EC4899);
+    --c-tes:#fff; --c-tes-bg:linear-gradient(90deg,#0891B2,#06B6D4); --c-mae:#fff; --c-mae-bg:linear-gradient(90deg,#D97706,#F59E0B); --c-vid:#fff; --c-vid-bg:linear-gradient(90deg,#DB2777,#F43F5E); }
+  .dark .t-c { --bg:#0E0A1F; --surface:#1A1433; --ink:#EEEAFF; --ink-soft:#A49CC8; --line:#2A2350; --accent:#A78BFA;
+    --head-bg:linear-gradient(120deg,#4C1D95,#3730A3 60%,#1E40AF); --hero-sh:0 12px 28px rgba(0,0,0,.5);
+    --chip-bg:#2A2350; --chip-ink:#C4B5FD; --tabs-bg:rgba(26,20,51,.94); --tab-on:#2A2350; }
+
+  .notes { max-width: 1500px; margin: 0 auto; padding: 0 20px 40px; font-size: 13.5px; color: #3c4650; line-height: 1.55; }
+  .notes b { color: #1d2329; }
+  body.darkpage { background: #0b0d10; color: #e6e9ec; }
+  body.darkpage header.top p, body.darkpage .col .sub, body.darkpage .notes { color: #a6aeb6; }
+  body.darkpage .notes b { color: #e6e9ec; }
+  body.darkpage .bar button { background: #1a1e23; color: #e6e9ec; border-color: #333a42; }
+  body.darkpage .bar button.on { background: #e6e9ec; color: #0b0d10; }
+  body.darkpage .phone { border-color: #000; box-shadow: 0 12px 34px rgba(0,0,0,.6); }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Vista de la congregación: ¿qué estilo te gusta más?</h1>
+  <p>La misma pantalla de Inicio en el diseño actual y en tres estilos nuevos. Solo cambian los colores y las formas: todo funciona igual. Tocá "Modo oscuro" para ver cómo se ven de noche.</p>
+</header>
+<div class="bar">
+  <button type="button" class="on" data-mode="light">☀️ Modo claro</button>
+  <button type="button" data-mode="dark">🌙 Modo oscuro</button>
+</div>
+<div class="row" id="row"></div>
+<div class="notes">
+  <p><b>A · Moderno azul:</b> limpio y serio, como una app de banco. Azul intenso para lo importante y un color claro distinto por cada rol.<br>
+  <b>B · Cálido:</b> encabezado verde esmeralda, la próxima asignación en una tarjeta clara con toques coral. Es el más amigable y descansado a la vista.<br>
+  <b>C · Vibrante:</b> degradados violeta, fucsia y azul, íconos a todo color. Es el más llamativo y juvenil.<br>
+  En los tres: esquinas más redondeadas, más espacio entre tarjetas, íconos por rol y la próxima asignación bien destacada.</p>
+</div>
+<script>
+const STYLES = [
+  ['t-actual', 'Actual', 'Cómo se ve hoy: grises, dorado apagado y esquinas casi rectas.'],
+  ['t-a', 'A · Moderno azul', 'Azul intenso, fondo claro y tarjetas redondeadas.'],
+  ['t-b', 'B · Cálido', 'Verde esmeralda con toques coral, más amigable.'],
+  ['t-c', 'C · Vibrante', 'Degradados violeta y fucsia, lo más llamativo.']
+];
+const screen = () => `
+<div class="scr">
+  <div class="ah"><div class="logo">SA</div><div><b>San Agustín</b><small>Semana del 28 sept</small></div><div class="bell">🔔</div></div>
+  <div class="hello">Buenas tardes,<b>Martín 👋</b></div>
+  <div class="hero"><div class="deco"></div>
+    <div class="top2"><div class="k">Tu próxima asignación</div><span class="cd">en 3 días</span></div>
+    <div class="when">Jueves 1 · 19:30</div>
+    <div class="rl"><div class="ic">🎤</div><div><b>Micrófono 1</b><small>Reunión de entre semana</small></div></div>
+  </div>
+  <div class="sec-t">Mis asignaciones <a>Ver todas</a></div>
+  <div class="card">
+    <div class="as"><div class="ic r-mic">🎤</div><div><b>Micrófono 1</b><small>Entre semana</small></div><div class="dt">Jue<br><b>1</b></div></div>
+    <div class="as"><div class="ic r-lec">📖</div><div><b>Lectura de la Biblia</b><small>Seamos mejores maestros</small></div><div class="dt">Jue<br><b>8</b></div></div>
+    <div class="as"><div class="ic r-aco">🚪</div><div><b>Acomodador</b><small>Fin de semana</small></div><div class="dt">Dom<br><b>11</b></div></div>
+    <div class="as"><div class="ic r-son">🎚️</div><div><b>Sonido</b><small>Fin de semana</small></div><div class="dt">Dom<br><b>18</b></div></div>
+  </div>
+  <div class="sec-t">Salidas al servicio <a>Todas</a></div>
+  <div class="card"><div class="sal"><div class="day"><small>Vie</small><b>2</b></div>
+    <div class="t"><b>09:30 · Casa de la familia Gómez</b><small>Belgrano 450 · Conduce Martín Ruiz</small>
+      <div class="chips"><span class="chip">Terr. 4</span><span class="chip">Terr. 12</span><span class="chip">📍 Cómo llegar</span></div></div></div></div>
+  <div class="sec-t">Programa de esta semana</div>
+  <div class="card"><div class="prog">
+    <div class="ph s-tes">Tesoros de la Biblia</div>
+    <div class="pr"><span>Discurso (10 min)</span><span>Andrés Torres</span></div>
+    <div class="pr"><span>Perlas escondidas</span><span>Mario Díaz</span></div>
+    <div class="ph s-mae">Seamos mejores maestros</div>
+    <div class="pr"><span>Empiece conversaciones</span><span>Sofía Abad</span></div>
+    <div class="ph s-vid">Nuestra vida cristiana</div>
+    <div class="pr"><span>Necesidades locales</span><span>Carlos Vega</span></div>
+  </div></div>
+  <div class="sec-t">Anuncios</div>
+  <div class="card"><div class="an"><div class="bar2"></div><div><span class="pin">📌 FIJADO</span><b>Visita del superintendente</b><small>Del 6 al 11 de octubre. Habrá reunión especial el martes.</small></div></div></div>
+</div>
+<div class="tabs"><div class="on"><i>🏠</i>Inicio</div><div><i>📅</i>Programa</div><div><i>🗺️</i>Territorios</div><div><i>📢</i>Anuncios</div></div>`;
+document.getElementById('row').innerHTML = STYLES.map(([cls, t, s]) => `<div class="col"><h2>${t}</h2><p class="sub">${s}</p><div class="phone ${cls}">${screen()}</div></div>`).join('');
+document.querySelectorAll('.bar button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.bar button').forEach(x => x.classList.toggle('on', x === b));
+  const dark = b.dataset.mode === 'dark';
+  document.getElementById('row').classList.toggle('dark', dark);
+  document.body.classList.toggle('darkpage', dark);
+}));
+</script>
+</body>
+</html>

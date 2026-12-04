@@ -8,6 +8,8 @@ llegó bastante más lejos de lo que esa versión imaginaba.
 
 _Actualizado el 23 de septiembre de 2026: se sumaron a "lo ya hecho" las notificaciones, los anuncios nuevos, los permisos, el guardado por partes, el registro de errores y las pruebas del editor; se sacaron de pendientes el monitoreo de errores y la notificación directa (resuelta con notificaciones push)._
 
+_Actualizado el 30 de noviembre de 2026: se sumaron a "lo ya hecho" los estilos de color, las copias de seguridad automáticas, las pruebas de las reglas, los paneles por admin, todo Mantenimiento (cronograma, fichas, limpieza con las dos congregaciones del Salón) y la Semana especial. Versión actual: caché `asignaciones-salon-v67` y `ver-salon-v53` (12 de octubre de 2026)._
+
 ---
 
 ## Lo que ya está hecho (para no repetirlo por error)
@@ -109,8 +111,58 @@ _Actualizado el 23 de septiembre de 2026: se sumaron a "lo ya hecho" las notific
   por documento) con aviso al Super Admin al pasar el 70 %.
 - Registro de errores: si algo falla en cualquier teléfono queda
   anotado (sin datos personales) y el Super Admin lo ve en Ajustes.
-- Pruebas del editor al día en `tests/editor/` (325 pruebas) y de la
-  vista pública en `tests/ver.test.js`.
+- Pruebas del editor al día en `tests/editor/` (35 archivos, de
+  `01-pantallas` a `35-semana-especial`) y de la vista pública en
+  `tests/ver.test.js` (80 pruebas).
+- **Copias de seguridad automáticas** en la nube cada domingo, con
+  restaurar por partes.
+- **Pruebas de las reglas de seguridad** (Firestore y Storage) con los
+  emuladores, y se cerró la excepción de congregación sin Super Admin.
+- Un código de congregación mal escrito ya no crea una congregación
+  vacía (pregunta antes).
+
+**Apariencia**
+- Estilos de color en la app de asignaciones (Ajustes → Apariencia) y
+  en la vista, donde cada hermano elige su estilo y modo claro/oscuro.
+
+**Paneles**
+- Panel del Super Admin y "Ver como un hermano".
+- Panel para cada admin: cada uno ve solo su parte.
+
+**Mantenimiento del Salón** (se llama "Mantenimiento", aparte del
+programa de las reuniones; no se conecta con Salón al Día a propósito)
+- Cronograma de trabajos con vista Año, "Solo el comité" y Publicar:
+  la congregación ve los trabajos recién cuando el comité los publica.
+- Programados y reparaciones (con número de ficha opcional), repetición
+  libre y lo hecho fuera del calendario. Estado hecho / en curso /
+  atrasado a simple vista. Trabajos pendientes sin fecha ni responsable
+  hasta publicar.
+- Cada trabajo con responsable y auxiliar (los dos obligatorios),
+  buscador para elegirlos.
+- Fichas de trabajo: las 21 del manual como modelo (copiadas, con el
+  color de su sección y sus tareas), fichas propias, PDF con su diseño y
+  completarlas desde el celular.
+- Salón compartido con otra congregación: hermanos cargados a mano
+  (nombre, congregación, teléfono), invitación por enlace, voluntarios
+  del salón, y el comité de la otra congregación solo sigue el
+  cronograma y completa fichas (no crea ni edita trabajos).
+
+**Limpieza del Salón**
+- Por grupos completos, semana por semana, cargada a mano con "✨
+  Sugerir" y "Copiar el mes anterior". Dos limpiezas, PDF y vista para
+  computadora.
+- Las congregaciones que usan el Salón (la de acá y las otras, cargadas
+  a mano con sus días, color y grupos). Cada una limpia después de sus
+  reuniones; opción "un grupo por reunión".
+- Limpieza semanal que se turnan las congregaciones semana a semana,
+  cada una con sus grupos en orden, o eligiendo cuál la hace esa semana.
+- Enlace para la otra congregación, sin cuenta y solo para mirar.
+
+**Semana especial**
+- Visita del superintendente de circuito, asamblea u otro cambio de
+  día: la reunión se mueve, el programa se acomoda (discurso de
+  servicio, discurso público, discurso de conclusión con sus temas),
+  y se avisa a todos 3 días antes.
 
 En criollo: lo que en la versión vieja de este documento se llamaba
 "Fase A" y "Fase B" — ya está, y de forma más sólida de lo planteado
@@ -188,6 +240,15 @@ mockups armados (14 de septiembre de 2026):
 
 ---
 
+## Decidido NO hacer (para no volver a plantearlo)
+
+- Guardar direcciones "No visitar" en los territorios (por la ley de
+  protección de datos personales).
+- Conectar Mantenimiento con Salón al Día: las fichas se copiaron como
+  modelo, pero los proyectos quedan separados para no complicarlos.
+
+---
+
 ## Recomendación
 
 Lo más valioso ahora es **usar la app unas semanas y juntar lo que
@@ -195,4 +256,5 @@ comenten los hermanos**: las próximas mejoras van a salir de ese uso
 real. Mientras tanto, conviene mirar de vez en cuando Ajustes →
 Registro de errores (la app avisa sola si aparecen errores nuevos) y el
 indicador de espacio. Antes de subir cualquier cambio grande, correr
-las pruebas (`node tests/editor/run.js` y `node tests/ver.test.js`).
+las pruebas (`node tests/editor/run.js` y `node tests/ver.test.js`). Las del
+editor necesitan Playwright instalado (ver `tests/README.md`).

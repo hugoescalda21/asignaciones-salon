@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup · Hoja de colores</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #E7E9EC; color: #1d2329; }
+  header.top { padding: 22px 20px 6px; max-width: 1200px; margin: 0 auto; }
+  header.top h1 { margin: 0 0 4px; font-size: 21px; }
+  header.top p { margin: 0; color: #56616b; font-size: 14px; line-height: 1.5; max-width: 760px; }
+  .row { display: flex; gap: 28px; flex-wrap: wrap; justify-content: center; padding: 16px 20px 30px; max-width: 1200px; margin: 0 auto; }
+  .col h2 { font-size: 15px; margin: 0 0 2px; }
+  .col .sub { font-size: 12.5px; color: #56616b; margin: 0 0 10px; max-width: 340px; min-height: 34px; }
+  .phone { width: 350px; height: 720px; border-radius: 36px; border: 9px solid #111; overflow: hidden; position: relative; background: var(--bg); color: var(--ink); box-shadow: 0 12px 34px rgba(0,0,0,.18); font-family: system-ui, sans-serif; transition: background .25s, color .25s; }
+  @media (max-width: 400px) { .phone { width: calc(100vw - 40px); } }
+
+  /* ---------- tokens por estilo (claro) ---------- */
+  .p-clasico { --bg:#EDEFEF; --surface:#fff; --ink:#212C34; --soft:#5C6B74; --line:#DDE1E2; --acc:#A9822F; --acc-t:#876825; --top:#212C34; --hero:linear-gradient(135deg,#212C34,#33444F); --hero-ink:#fff; --hero-k:#E0B95B; --r:8px; --r2:14px; --sum-b:2px solid #A9822F; }
+  .p-azul { --bg:#F2F5FB; --surface:#fff; --ink:#0F1B2D; --soft:#55667D; --line:#E3E9F2; --acc:#2563EB; --acc-t:#1D4ED8; --top:linear-gradient(135deg,#0F1B2D,#1E3A8A); --hero:linear-gradient(135deg,#1D4ED8,#3B82F6); --hero-ink:#fff; --hero-k:rgba(255,255,255,.85); --r:16px; --r2:22px; --sum-b:none; }
+  .p-calido { --bg:#F7F5F0; --surface:#fff; --ink:#1F2A26; --soft:#5F6C66; --line:#ECE7DD; --acc:#0F8A6A; --acc-t:#0B6E54; --top:linear-gradient(135deg,#0F8A6A,#0B6E54); --hero:linear-gradient(140deg,#fff,#FFF1E7); --hero-ink:#1F2A26; --hero-k:#E4572E; --r:16px; --r2:22px; --sum-b:none; }
+  .p-vibrante { --bg:#F4F2FF; --surface:#fff; --ink:#1A1433; --soft:#5E5780; --line:#E8E4F7; --acc:#7C3AED; --acc-t:#6D28D9; --top:linear-gradient(120deg,#6D28D9,#4F46E5 60%,#2563EB); --hero:linear-gradient(135deg,#7C3AED,#DB2777); --hero-ink:#fff; --hero-k:rgba(255,255,255,.85); --r:16px; --r2:22px; --sum-b:none; }
+  /* oscuro */
+  .dk.p-clasico { --bg:#12181D; --surface:#1B242B; --ink:#E9EEF1; --soft:#AAB8C1; --line:#2D3A44; --acc:#C9A24B; --acc-t:#E0BD70; --top:#0C1216; --hero:linear-gradient(135deg,#26333D,#33454F); --sum-b:2px solid #C9A24B; }
+  .dk.p-azul { --bg:#0B1220; --surface:#131C2E; --ink:#E8EEF8; --soft:#A3B1C6; --line:#22304A; --acc:#3B82F6; --acc-t:#93C5FD; --top:linear-gradient(135deg,#060B16,#111D3A); --hero:linear-gradient(135deg,#1E3A8A,#2563EB); }
+  .dk.p-calido { --bg:#101614; --surface:#18211E; --ink:#EAF1EE; --soft:#A7B6AF; --line:#26322E; --acc:#1FA67F; --acc-t:#6EE0BD; --top:linear-gradient(135deg,#0B5E49,#08493A); --hero:linear-gradient(140deg,#1D2824,#2B2420); --hero-ink:#EAF1EE; --hero-k:#FF8A65; }
+  .dk.p-vibrante { --bg:#0E0A1F; --surface:#1A1433; --ink:#EEEAFF; --soft:#ADA5D1; --line:#2A2350; --acc:#8B5CF6; --acc-t:#C4B5FD; --top:linear-gradient(120deg,#4C1D95,#3730A3 60%,#1E40AF); --hero:linear-gradient(135deg,#6D28D9,#BE185D); }
+
+  /* ---------- la app detrás ---------- */
+  .tb { background: var(--top); color: #fff; padding: 18px 18px 16px; position: relative; }
+  .tb small { font-size: 10px; letter-spacing: .06em; font-weight: 700; text-transform: uppercase; opacity: .8; }
+  .tb h3 { font-family: Georgia, serif; font-weight: 500; font-size: 21px; margin: 4px 0 6px; }
+  .tb .tag { font-size: 10px; font-weight: 700; background: rgba(255,255,255,.16); border-radius: 12px; padding: 3px 9px; }
+  .tb .btns { position: absolute; top: 16px; right: 14px; display: flex; gap: 8px; }
+  .tb .ib { width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.35); background: rgba(255,255,255,.1); color: #fff; font-weight: 700; font-size: 15px; display: grid; place-items: center; }
+  .tb .ib.pal { background: rgba(255,255,255,.22); border-color: rgba(255,255,255,.6); box-shadow: 0 0 0 4px rgba(255,255,255,.15); }
+  .ct { padding: 14px; }
+  .hero { background: var(--hero); color: var(--hero-ink); border-radius: var(--r2); padding: 16px; position: relative; overflow: hidden; box-shadow: 0 8px 20px rgba(0,0,0,.14); }
+  .hero small { color: var(--hero-k); font-size: 10.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+  .hero b { display: block; font-family: Georgia, serif; font-weight: 500; font-size: 22px; margin: 5px 0 3px; }
+  .hero span { font-size: 12.5px; opacity: .9; }
+  .hero i { display: inline-block; margin-top: 10px; font-style: normal; font-size: 11.5px; font-weight: 700; padding: 4px 11px; border-radius: 99px; background: rgba(255,255,255,.2); }
+  .p-calido .hero i { background: #0F8A6A; color: #fff; }
+  .sum { background: var(--surface); border: var(--sum-b); border-radius: var(--r2); margin-top: 12px; padding: 12px 14px; box-shadow: 0 4px 14px rgba(0,0,0,.06); }
+  .sum h4 { margin: 0 0 6px; font-family: Georgia, serif; font-weight: 500; font-size: 15px; }
+  .sum div { display: flex; gap: 10px; font-size: 13px; padding: 7px 0; border-top: 1px solid var(--line); }
+  .sum div em { font-style: normal; font-size: 10.5px; font-weight: 700; color: var(--acc-t); width: 48px; }
+  .tabs { position: absolute; bottom: 0; left: 0; right: 0; height: 62px; background: var(--surface); border-top: 1px solid var(--line); display: flex; }
+  .tabs div { flex: 1; text-align: center; font-size: 10.5px; font-weight: 600; color: var(--soft); padding-top: 8px; }
+  .tabs div i { display: block; font-style: normal; font-size: 17px; width: 50px; margin: 0 auto 2px; border-radius: 14px; }
+  .tabs div.on { color: var(--acc-t); }
+  .tabs div.on i { background: color-mix(in srgb, var(--acc) 18%, transparent); }
+
+  /* ---------- la hoja ---------- */
+  .dim { position: absolute; inset: 0; background: rgba(10,14,20,.42); }
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; background: var(--surface); color: var(--ink); border-radius: 22px 22px 0 0; padding: 10px 16px 18px; box-shadow: 0 -8px 30px rgba(0,0,0,.2); transition: background .25s; }
+  .handle { width: 38px; height: 4px; border-radius: 2px; background: var(--line); margin: 0 auto 12px; }
+  .sheet h3 { margin: 0; font-size: 18px; }
+  .sheet .hint { font-size: 12.5px; color: var(--soft); margin: 3px 0 12px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .opt { border: 2px solid var(--line); border-radius: 16px; padding: 8px; background: var(--surface); cursor: pointer; text-align: left; font: inherit; color: var(--ink); position: relative; }
+  .opt.on { border-color: var(--acc); box-shadow: 0 0 0 3px color-mix(in srgb, var(--acc) 22%, transparent); }
+  .opt .mini { height: 74px; border-radius: 10px; overflow: hidden; background: var(--mb); position: relative; }
+  .opt .mini .mt { height: 18px; background: var(--mt); }
+  .opt .mini .mh { position: absolute; left: 7px; right: 7px; top: 24px; height: 24px; border-radius: var(--mr); background: var(--mh); }
+  .opt .mini .ms { position: absolute; left: 7px; right: 7px; top: 53px; height: 14px; border-radius: 5px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+  .opt .mini .ms::before { content: ''; position: absolute; left: 6px; top: 5px; width: 18px; height: 4px; border-radius: 2px; background: var(--ma); }
+  .opt b { display: block; font-size: 13.5px; margin: 7px 2px 0; }
+  .opt small { display: block; font-size: 11px; color: var(--soft); margin: 1px 2px 0; }
+  .opt .ck { position: absolute; top: 12px; right: 12px; width: 22px; height: 22px; border-radius: 50%; background: var(--acc); color: #fff; font-size: 12px; font-weight: 800; display: none; place-items: center; box-shadow: 0 2px 6px rgba(0,0,0,.25); }
+  .opt.on .ck { display: grid; }
+  .opt .rec { position: absolute; top: 12px; left: 12px; font-size: 9.5px; font-weight: 800; background: #fff; color: #1D4ED8; border-radius: 99px; padding: 2px 7px; box-shadow: 0 1px 4px rgba(0,0,0,.2); }
+  .o-clasico { --mb:#EDEFEF; --mt:#212C34; --mh:linear-gradient(135deg,#212C34,#33444F); --ma:#A9822F; --mr:4px; }
+  .o-azul { --mb:#F2F5FB; --mt:linear-gradient(135deg,#0F1B2D,#1E3A8A); --mh:linear-gradient(135deg,#1D4ED8,#3B82F6); --ma:#2563EB; --mr:8px; }
+  .o-calido { --mb:#F7F5F0; --mt:linear-gradient(135deg,#0F8A6A,#0B6E54); --mh:linear-gradient(140deg,#fff,#FFE1CF); --ma:#0F8A6A; --mr:8px; }
+  .o-vibrante { --mb:#F4F2FF; --mt:linear-gradient(120deg,#6D28D9,#2563EB); --mh:linear-gradient(135deg,#7C3AED,#DB2777); --ma:#7C3AED; --mr:8px; }
+  .lbl { font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--soft); margin: 16px 2px 7px; }
+  .seg { display: flex; background: var(--bg); border-radius: 12px; padding: 4px; gap: 4px; }
+  .seg button { flex: 1; border: none; background: none; border-radius: 9px; padding: 9px 4px; font: inherit; font-size: 12.5px; font-weight: 600; color: var(--soft); cursor: pointer; }
+  .seg button.on { background: var(--surface); color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+  .ok { width: 100%; margin-top: 16px; border: none; border-radius: 14px; padding: 14px; font: inherit; font-size: 15px; font-weight: 700; background: var(--acc); color: #fff; cursor: pointer; }
+  .foot { font-size: 11px; color: var(--soft); text-align: center; margin-top: 8px; }
+
+  /* ---------- aviso una vez ---------- */
+  .news { background: var(--surface); border-radius: 18px; padding: 12px 12px 12px 14px; display: flex; gap: 12px; align-items: center; margin-bottom: 12px; box-shadow: 0 6px 18px rgba(0,0,0,.08); border: 1.5px solid color-mix(in srgb, var(--acc) 40%, transparent); }
+  .news .dots { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; flex-shrink: 0; }
+  .news .dots i { width: 14px; height: 14px; border-radius: 50%; }
+  .news b { display: block; font-size: 13.5px; }
+  .news small { color: var(--soft); font-size: 12px; line-height: 1.35; display: block; }
+  .news button { margin-left: auto; flex-shrink: 0; border: none; background: var(--acc); color: #fff; font: inherit; font-size: 12.5px; font-weight: 700; border-radius: 10px; padding: 8px 11px; }
+  .news .x { position: absolute; }
+
+  .notes { max-width: 900px; margin: 0 auto; padding: 0 20px 40px; font-size: 14px; color: #3c4650; line-height: 1.6; }
+  .notes b { color: #1d2329; }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Hoja "Colores" de la vista</h1>
+  <p>A la izquierda, lo que ve el hermano la primera vez después de la actualización. A la derecha, la hoja que se abre con el botón 🎨. Probala: tocá los estilos y el modo, y la app de atrás cambia al instante.</p>
+</header>
+<div class="row">
+  <div class="col">
+    <h2>1 · Aviso una sola vez en Inicio</h2>
+    <p class="sub">Aparece arriba de "Tu próxima asignación" hasta que lo toca o lo cierra.</p>
+    <div class="phone p-clasico" id="ph1">
+      <div class="tb"><small>Salón del Reino</small><h3>San Agustín</h3><span class="tag">Solo lectura</span>
+        <div class="btns"><span class="ib pal">🎨</span><span class="ib">?</span></div></div>
+      <div class="ct">
+        <div class="news"><div class="dots"><i style="background:#212C34"></i><i style="background:#2563EB"></i><i style="background:#0F8A6A"></i><i style="background:#7C3AED"></i></div>
+          <div><b>Nuevo: elegí tus colores</b><small>Hay 4 estilos y modo claro u oscuro.</small></div><button type="button">Ver</button></div>
+        <div class="hero"><small>Hola, Martín · Tu próxima asignación</small><b>Video y Zoom</b><span>Jueves 1 de octubre · 19:30</span><br><i>En 3 días</i></div>
+        <div class="sum"><h4>Tus otras asignaciones</h4><div><em>DOM 4</em>Acomodador</div><div><em>JUE 8</em>Lectura de la Biblia</div></div>
+      </div>
+      <div class="tabs"><div class="on"><i>🏠</i>Inicio</div><div><i>📅</i>Calendario</div><div><i>🗺️</i>Territorios</div><div><i>📢</i>Anuncios</div></div>
+    </div>
+  </div>
+
+  <div class="col">
+    <h2>2 · La hoja de Colores</h2>
+    <p class="sub">Se abre con el botón 🎨 del encabezado (o desde el aviso). Se guarda en ese celular.</p>
+    <div class="phone p-azul" id="ph2">
+      <div class="tb"><small>Salón del Reino</small><h3>San Agustín</h3><span class="tag">Solo lectura</span>
+        <div class="btns"><span class="ib">🎨</span><span class="ib">?</span></div></div>
+      <div class="ct">
+        <div class="hero"><small>Hola, Martín · Tu próxima asignación</small><b>Video y Zoom</b><span>Jueves 1 de octubre · 19:30</span><br><i>En 3 días</i></div>
+      </div>
+      <div class="dim"></div>
+      <div class="sheet">
+        <div class="handle"></div>
+        <h3>Colores de la app</h3>
+        <div class="hint">Tocá uno para verlo. Solo cambia en este celular.</div>
+        <div class="grid" id="opts">
+          <button type="button" class="opt o-clasico" data-p="clasico"><div class="mini"><div class="mt"></div><div class="mh"></div><div class="ms"></div></div><b>Clásico</b><small>Sobrio, el de siempre</small><span class="ck">✓</span></button>
+          <button type="button" class="opt o-azul on" data-p="azul"><div class="mini"><div class="mt"></div><div class="mh"></div><div class="ms"></div></div><b>Moderno azul</b><small>Claro y prolijo</small><span class="rec">Recomendado</span><span class="ck">✓</span></button>
+          <button type="button" class="opt o-calido" data-p="calido"><div class="mini"><div class="mt"></div><div class="mh"></div><div class="ms"></div></div><b>Cálido</b><small>Verde y coral</small><span class="ck">✓</span></button>
+          <button type="button" class="opt o-vibrante" data-p="vibrante"><div class="mini"><div class="mt"></div><div class="mh"></div><div class="ms"></div></div><b>Vibrante</b><small>Violeta y fucsia</small><span class="ck">✓</span></button>
+        </div>
+        <div class="lbl">Modo</div>
+        <div class="seg" id="seg"><button type="button" data-m="claro" class="on">☀️ Claro</button><button type="button" data-m="oscuro">🌙 Oscuro</button><button type="button" data-m="auto">📱 Como el celular</button></div>
+        <button type="button" class="ok">Listo</button>
+        <div class="foot">Lo podés cambiar cuando quieras desde 🎨</div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="notes">
+  <p><b>Recomiendo "Moderno azul" como predeterminado para los nuevos.</b> Es el que mejor se lee: mucho contraste, sin colores que cansen, y el azul le gusta a casi todos, grandes y jóvenes. Queda serio sin verse apagado, así que va bien con el tono de la congregación. La tarjeta de la próxima asignación se destaca fuerte, y en modo oscuro también se ve bien. <b>Cálido</b> es muy lindo, pero su tarjeta principal es clara y resalta menos. <b>Vibrante</b> es el más llamativo, ideal para quien lo elija, pero como predeterminado puede resultar mucho para algunos.</p>
+  <p>Los que ya usan la app siguen en <b>Clásico</b> hasta que elijan otro; el aviso les cuenta que pueden cambiarlo.</p>
+</div>
+<script>
+const ph2 = document.getElementById('ph2');
+let pal = 'azul', dark = false;
+function apply() { ph2.className = 'phone p-' + pal + (dark ? ' dk' : ''); }
+document.querySelectorAll('#opts .opt').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('#opts .opt').forEach(x => x.classList.toggle('on', x === b)); pal = b.dataset.p; apply();
+}));
+document.querySelectorAll('#seg button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('#seg button').forEach(x => x.classList.toggle('on', x === b));
+  dark = b.dataset.m === 'oscuro' || (b.dataset.m === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches); apply();
+}));
+</script>
+</body>
+</html>

@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Salón al Día · Congregaciones y limpieza</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--pri:#1F8A6B;--pri-c:#CDEBDF;--on-pri-c:#04281E;--sec-c:#DCEDE7;--bg:#F3F4F0;--sur:#fff;--ink:#1E2A26;--soft:#5D6B65;--sv:#E9EDE9;--out:#D6DDD8;--err:#CE5A50;
+--c1:#1F8A6B;--c1b:#CDEBDF;--c2:#3B6FB6;--c2b:#DCE7F7;--c3:#B7791F;--c3b:#F6EAD3}
+*{box-sizing:border-box}
+body{margin:0;background:#E2E6E1;font-family:system-ui,sans-serif;color:var(--ink)}
+.pg{max-width:1500px;margin:0 auto;padding:28px 22px 6px}
+.pg h1{margin:0 0 6px;font-size:23px}.pg p{margin:0;color:#4C5A54;font-size:14.5px;line-height:1.55;max-width:920px}
+.row{max-width:1500px;margin:0 auto;padding:22px 22px 8px;display:flex;gap:24px;flex-wrap:wrap}
+.dev{width:330px}
+.ph{width:330px;height:700px;border-radius:40px;background:#111;padding:9px;box-shadow:0 24px 50px -20px rgba(20,40,30,.45)}
+.sc{width:100%;height:100%;border-radius:32px;overflow:hidden;position:relative;background:var(--bg);font-family:"Plus Jakarta Sans",system-ui,sans-serif}
+.cap{margin-top:12px;padding:0 4px}.cap b{display:block;font-size:14px}.cap span{display:block;font-size:12.5px;color:#4C5A54;line-height:1.45;margin-top:3px}
+.sb{height:34px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;font-size:12.5px;font-weight:700}
+.hd{display:flex;align-items:center;gap:10px;padding:4px 16px 0}
+.hd .bk{width:36px;height:36px;border-radius:50%;background:var(--sur);display:grid;place-items:center;font-weight:800}
+.hd b{font-size:19px;font-weight:800}
+.in{padding:12px 16px}
+.card{background:var(--sur);border-radius:22px;padding:14px;margin-bottom:10px;box-shadow:0 1px 2px rgba(20,40,30,.04)}
+.lbl{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);margin:14px 4px 8px}
+.cg{display:flex;gap:11px;align-items:center;padding:10px 0;border-top:1px solid var(--sv)}
+.cg:first-child{border-top:none;padding-top:0}
+.cg .av{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;font-weight:800;font-size:13px;flex-shrink:0}
+.cg .tx{flex:1;min-width:0}.cg b{font-size:14px;display:block}.cg small{font-size:11.5px;color:var(--soft);display:block}
+.tag{font-size:10.5px;font-weight:700;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.ok{background:var(--pri-c);color:var(--on-pri-c)}.pe{background:#F6EAD3;color:#7A5410}.off{background:var(--sv);color:var(--soft)}
+.btn{display:flex;align-items:center;justify-content:center;gap:7px;border-radius:16px;padding:13px;font-weight:700;font-size:14px}
+.btn.p{background:var(--pri);color:#fff}.btn.o{background:var(--sur);color:var(--pri);box-shadow:inset 0 0 0 1.5px var(--out)}
+.btn.r{background:#FBE7E4;color:#A33A30}
+.info{font-size:12px;color:var(--soft);line-height:1.5}
+.nav{position:absolute;left:14px;right:14px;bottom:12px;background:var(--sur);border-radius:24px;display:flex;justify-content:space-around;padding:9px 0;box-shadow:0 8px 22px rgba(20,40,30,.12);font-size:10.5px;font-weight:700;color:var(--soft);text-align:center}
+.nav em{display:block;font-style:normal;font-size:17px;margin-bottom:1px}.nav .on{color:var(--pri)}
+.nav .on em{background:var(--pri-c);border-radius:999px;padding:2px 14px}
+/* hoja */
+.dim{position:absolute;inset:0;background:rgba(10,25,20,.42)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--sur);border-radius:30px 30px 0 0;padding:10px 18px 22px}
+.grab{width:38px;height:5px;border-radius:5px;background:var(--out);margin:0 auto 14px}
+.sheet h3{margin:0;font-size:20px;font-weight:800}.sheet p{margin:5px 0 12px;font-size:12.5px;color:var(--soft);line-height:1.45}
+.code{font-family:ui-monospace,Menlo,monospace;font-size:28px;font-weight:800;letter-spacing:.12em;text-align:center;background:var(--pri-c);color:var(--on-pri-c);border-radius:18px;padding:16px 8px}
+.exp{text-align:center;font-size:11.5px;color:var(--soft);margin:7px 0 12px}
+.shr{display:flex;gap:8px}
+.shr span{flex:1}
+.lst{margin:12px 0 4px}
+.lst div{display:flex;gap:8px;font-size:12.5px;padding:4px 0;align-items:flex-start}
+.lst i{font-style:normal;width:18px;flex-shrink:0;text-align:center}
+.lst .no{color:var(--soft)}
+/* limpieza */
+.seg{display:flex;background:var(--sv);border-radius:14px;padding:3px}
+.seg span{flex:1;text-align:center;font-size:11.5px;font-weight:700;color:var(--soft);padding:7px 0;border-radius:11px}
+.seg span.on{background:var(--sur);color:var(--ink);box-shadow:0 1px 3px rgba(20,40,30,.12)}
+.wk{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--sv);font-size:13px}
+.wk:first-child{border-top:none;padding-top:2px}
+.wk .n{width:74px;white-space:nowrap;font-weight:700;font-size:12.5px}
+.wk .ch{flex:1;display:flex;align-items:center;justify-content:space-between;border-radius:12px;padding:8px 10px;font-weight:700;font-size:12.5px}
+.mes{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center;font-size:10.5px}
+.mes .w{font-weight:700;color:var(--soft);font-size:9.5px;padding-bottom:2px}
+.mes .d{height:30px;border-radius:9px;display:grid;place-items:center;font-weight:700}
+.mes .x{color:#B6C0BB}
+.leg{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:10.5px;color:var(--soft);margin-top:8px}
+.leg span{display:inline-flex;align-items:center;gap:5px}.leg i{width:10px;height:10px;border-radius:3px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips span{font-size:12px;font-weight:700;border-radius:999px;padding:7px 11px;background:var(--sur);box-shadow:inset 0 0 0 1.5px var(--out)}
+.chips span.on{background:var(--pri-c);box-shadow:none;color:var(--on-pri-c)}
+/* resumen */
+.pub{display:flex;gap:12px;align-items:center}
+.pub .dot{width:40px;height:40px;border-radius:50%;background:var(--pri-c);display:grid;place-items:center;font-size:18px;flex-shrink:0}
+.pub b{font-size:14px;display:block}.pub small{font-size:11.5px;color:var(--soft)}
+.it{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--sv);font-size:12.5px}
+.it:first-child{border-top:none}.it span{flex:1}
+.sw{width:36px;height:21px;border-radius:999px;background:var(--pri);position:relative;flex-shrink:0}.sw::after{content:"";position:absolute;right:2px;top:2px;width:17px;height:17px;border-radius:50%;background:#fff}
+.sw.off{background:#C9D2CD}.sw.off::after{right:auto;left:2px}
+.lock{font-size:11px;color:var(--soft);display:inline-flex;gap:4px;align-items:center}
+.notes{max-width:1500px;margin:0 auto;padding:16px 22px 44px;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.nn{background:#fff;border-radius:16px;padding:15px 17px;font-size:13.5px;line-height:1.55}.nn h3{margin:0 0 6px;font-size:14.5px}.nn p{margin:0;color:#3E4B45}
+</style></head><body>
+
+<header class="pg">
+  <h1>Salón al Día: congregaciones vinculadas y limpieza del salón</h1>
+  <p>Tres pantallas nuevas en Salón al Día, con el mismo estilo que ya tiene la app (verde fresco, tarjetas blancas muy redondeadas y barra flotante): las congregaciones que usan el salón y sus códigos de vínculo, el reparto de la limpieza entre congregaciones y lo que se comparte con Asignaciones. Solo el administrador del salón las ve.</p>
+</header>
+
+<div class="row">
+
+  <!-- 1 CONGREGACIONES -->
+  <div class="dev"><div class="ph"><div class="sc">
+    <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+    <div class="hd"><span class="bk">‹</span><b>Congregaciones del salón</b></div>
+    <div class="in">
+      <div class="card" style="background:linear-gradient(135deg,#E3F3EC,#fff)"><div class="info"><b style="color:var(--ink);font-size:13.5px">Salón “Paraná Centro”</b><br>Cada congregación que usa el edificio se vincula con su propio código. Así ve el mantenimiento del salón y sus semanas de limpieza en la app de Asignaciones.</div></div>
+      <div class="lbl">Vinculadas</div>
+      <div class="card">
+        <div class="cg"><span class="av" style="background:var(--c1b);color:var(--c1)">PC</span><div class="tx"><b>Paraná Centro</b><small>Asignaciones · SALON2026 · desde el 28 sep</small></div><span class="tag ok">Vinculada</span></div>
+        <div class="cg"><span class="av" style="background:var(--c2b);color:var(--c2)">PN</span><div class="tx"><b>Paraná Norte</b><small>Código enviado · vence el 7 oct</small></div><span class="tag pe">Esperando</span></div>
+        <div class="cg"><span class="av" style="background:var(--c3b);color:var(--c3)">LS</span><div class="tx"><b>Lenguaje de señas</b><small>Todavía sin código</small></div><span class="tag off">Sin vincular</span></div>
+      </div>
+      <span class="btn o" style="margin-top:4px">＋ Agregar congregación</span>
+      <p class="info" style="margin:12px 4px 0">Tocando una congregación: ver o renovar su código, cambiar el nombre o <b>desvincularla</b> (deja de ver los datos del salón en ese momento).</p>
+    </div>
+    <div class="nav"><span><em>⌂</em>Inicio</span><span><em>▦</em>Calendario</span><span><em>🗓</em>Planificador</span><span class="on"><em>⚙</em>Salón</span></div>
+  </div></div><div class="cap"><b>1 · Congregaciones que usan el salón</b><span>El administrador ve qué congregaciones están vinculadas, cuáles tienen el código pendiente y cuáles faltan. Desde acá agrega, renueva o desvincula.</span></div></div>
+
+  <!-- 2 CÓDIGO -->
+  <div class="dev"><div class="ph"><div class="sc">
+    <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+    <div class="hd"><span class="bk">‹</span><b>Congregaciones del salón</b></div>
+    <div class="in"><div class="card" style="height:220px"></div></div>
+    <div class="dim"></div>
+    <div class="sheet"><div class="grab"></div>
+      <h3>Código para Paraná Norte</h3>
+      <p>Pasáselo al encargado de Asignaciones de esa congregación. Lo pega una sola vez en Ajustes → Salón al Día.</p>
+      <div class="code">PN-7K2Q-XR</div>
+      <div class="exp">Sirve una sola vez y vence en 7 días si no se usa.</div>
+      <div class="shr"><span class="btn p">WhatsApp</span><span class="btn o">Copiar</span></div>
+      <div class="lst">
+        <div><i>✓</i>Fichas del mes, programa anual, responsable y auxiliar</div>
+        <div><i>✓</i>Trabajos del Planificador y semanas de limpieza</div>
+        <div class="no"><i>✕</i>Fotos, notas de las revisiones e incidencias</div>
+        <div class="no"><i>✕</i>Datos de otras congregaciones del salón</div>
+      </div>
+      <span class="btn r" style="margin-top:8px">Anular este código</span>
+    </div>
+  </div></div><div class="cap"><b>2 · El código de vínculo</b><span>Un código por congregación, de un solo uso y con vencimiento, para compartir por WhatsApp. Dice claramente qué se comparte y qué no. Si se filtra, se anula y se genera otro.</span></div></div>
+
+  <!-- 3 LIMPIEZA -->
+  <div class="dev"><div class="ph"><div class="sc">
+    <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+    <div class="hd"><span class="bk">‹</span><b>Limpieza del salón</b></div>
+    <div class="in">
+      <div class="lbl" style="margin-top:4px">Cómo se reparte</div>
+      <div class="chips"><span class="on">Por semanas del mes</span><span>Alternar semana a semana</span><span>Por día de reunión</span></div>
+      <div class="card" style="margin-top:10px;padding:8px 12px">
+        <div class="wk"><span class="n">Semana 1</span><span class="ch" style="background:var(--c1b);color:var(--c1)">Paraná Centro <span>▾</span></span></div>
+        <div class="wk"><span class="n">Semana 2</span><span class="ch" style="background:var(--c1b);color:var(--c1)">Paraná Centro <span>▾</span></span></div>
+        <div class="wk"><span class="n">Semana 3</span><span class="ch" style="background:var(--c2b);color:var(--c2)">Paraná Norte <span>▾</span></span></div>
+        <div class="wk"><span class="n">Semana 4</span><span class="ch" style="background:var(--c2b);color:var(--c2)">Paraná Norte <span>▾</span></span></div>
+        <div class="wk"><span class="n">Semana 5</span><span class="ch" style="background:var(--c3b);color:var(--c3)">Lenguaje de señas <span>▾</span></span></div>
+      </div>
+      <div class="card" style="padding:12px">
+        <div style="font-weight:800;font-size:13px;margin-bottom:8px">Octubre 2026</div>
+        <div class="mes">
+          <div class="w">L</div><div class="w">M</div><div class="w">M</div><div class="w">J</div><div class="w">V</div><div class="w">S</div><div class="w">D</div>
+          <div class="d x">28</div><div class="d x">29</div><div class="d x">30</div><div class="d" style="background:var(--c1b)">1</div><div class="d" style="background:var(--c1b)">2</div><div class="d" style="background:var(--c1b)">3</div><div class="d" style="background:var(--c1b)">4</div>
+          <div class="d" style="background:var(--c1b)">5</div><div class="d" style="background:var(--c1b)">6</div><div class="d" style="background:var(--c1b)">7</div><div class="d" style="background:var(--c1b)">8</div><div class="d" style="background:var(--c1b)">9</div><div class="d" style="background:var(--c1b)">10</div><div class="d" style="background:var(--c1b)">11</div>
+          <div class="d" style="background:var(--c2b)">12</div><div class="d" style="background:var(--c2b)">13</div><div class="d" style="background:var(--c2b)">14</div><div class="d" style="background:var(--c2b)">15</div><div class="d" style="background:var(--c2b)">16</div><div class="d" style="background:#1F8A6B;color:#fff">17</div><div class="d" style="background:var(--c2b)">18</div>
+        </div>
+        <div class="leg"><span><i style="background:var(--c1b)"></i>Paraná Centro</span><span><i style="background:var(--c2b)"></i>Paraná Norte</span><span><i style="background:#1F8A6B"></i>Profunda (todas)</span></div>
+      </div>
+      <div class="card" style="padding:11px 14px"><div class="info"><b style="color:var(--ink)">Limpieza profunda</b> · tercer sábado · 9:00 · todas las congregaciones</div></div>
+    </div>
+    <div class="nav"><span><em>⌂</em>Inicio</span><span><em>▦</em>Calendario</span><span><em>🗓</em>Planificador</span><span class="on"><em>⚙</em>Salón</span></div>
+  </div></div><div class="cap"><b>3 · Reparto de la limpieza entre congregaciones</b><span>El salón decide qué semanas limpia cada congregación (por semanas del mes, alternando o por día de reunión) y la limpieza profunda de todos. Cada congregación después reparte <strong>sus</strong> semanas entre <strong>sus</strong> grupos en Asignaciones.</span></div></div>
+
+  <!-- 4 RESUMEN -->
+  <div class="dev"><div class="ph"><div class="sc">
+    <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+    <div class="hd"><span class="bk">‹</span><b>Lo que ve Asignaciones</b></div>
+    <div class="in">
+      <div class="card"><div class="pub"><span class="dot">📡</span><div><b>Resumen al día</b><small>Se publicó solo hace 5 min · 2 congregaciones lo leen</small></div></div></div>
+      <div class="lbl">Qué se comparte</div>
+      <div class="card" style="padding:6px 14px">
+        <div class="it"><span>Fichas del mes y su estado</span><i class="sw"></i></div>
+        <div class="it"><span>Programa anual</span><i class="sw"></i></div>
+        <div class="it"><span>Responsable y auxiliar de cada ficha</span><i class="sw"></i></div>
+        <div class="it"><span>Trabajos del Planificador</span><i class="sw"></i></div>
+        <div class="it"><span>Semanas de limpieza</span><i class="sw"></i></div>
+        <div class="it"><span>Incidencias abiertas (solo el título)</span><i class="sw off"></i></div>
+      </div>
+      <div class="lbl">Nunca se comparte</div>
+      <div class="card" style="padding:10px 14px"><div class="info">🔒 Fotos, notas y resultados punto por punto de las revisiones, correos de los miembros y solicitudes.</div></div>
+      <span class="btn o">Ver cómo lo ve una congregación</span>
+    </div>
+    <div class="nav"><span><em>⌂</em>Inicio</span><span><em>▦</em>Calendario</span><span><em>🗓</em>Planificador</span><span class="on"><em>⚙</em>Salón</span></div>
+  </div></div><div class="cap"><b>4 · Lo que ve Asignaciones</b><span>El resumen se publica solo cada vez que cambia algo. El administrador elige qué se comparte y ve claramente lo que nunca sale de Salón al Día. Con "Ver cómo lo ve una congregación" puede comprobarlo.</span></div></div>
+</div>
+
+<section class="notes">
+  <div class="nn"><h3>🏢 Cada salón con sus datos</h3><p>Salón al Día ya separa todo por salón y Asignaciones por congregación. El vínculo solo une una congregación con <b>su</b> salón: un salón nunca ve otro, y una congregación nunca ve los grupos ni los hermanos de las otras que usan el mismo edificio.</p></div>
+  <div class="nn"><h3>🔑 Seguridad del vínculo</h3><p>El código es de un solo uso y vence. Al usarlo, se crea un permiso permanente para esa congregación, que el administrador puede quitar cuando quiera. El resumen no se puede listar ni adivinar.</p></div>
+  <div class="nn"><h3>🧹 Limpieza en dos niveles</h3><p>Salón al Día reparte las semanas entre congregaciones (lo decide el salón). Asignaciones reparte esas semanas entre los grupos de cada congregación (lo decide cada congregación).</p></div>
+  <div class="nn"><h3>🛠 Orden de trabajo</h3><p>1) Salón al Día: congregaciones, códigos, reparto de limpieza y resumen publicado (nueva versión de la app y reglas). 2) Asignaciones: vincular en Ajustes, pestaña Salón y vista de los hermanos.</p></div>
+</section>
+</body></html>

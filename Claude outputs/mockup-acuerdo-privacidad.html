@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Mockup: Acuerdo de Privacidad</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f5f5f7;
+      overflow: hidden; /* Evitar scroll cuando está el modal */
+    }
+
+    /* Fondo simulado de la app (desenfocado) */
+    .app-background {
+      padding: 20px;
+      transition: filter 0.3s ease;
+      /* Simular que hay contenido atrás */
+      background: url('data:image/svg+xml;utf8,<svg width="100" height="100" xmlns="http://www.w3.org/2000/svg"><rect width="100" height="100" fill="%23e5e5ea"/><rect x="10" y="10" width="80" height="15" rx="4" fill="%23d1d1d6"/><rect x="10" y="35" width="50" height="10" rx="4" fill="%23d1d1d6"/><rect x="10" y="55" width="80" height="30" rx="4" fill="%23d1d1d6"/></svg>') repeat;
+      height: 100vh;
+      filter: blur(8px);
+      pointer-events: none; /* Inhabilitado mientras esté el modal */
+    }
+
+    .app-background.unblurred {
+      filter: none;
+      pointer-events: auto;
+    }
+
+    /* Capa oscura detrás del cartel */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.4);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      padding: 20px;
+      backdrop-filter: blur(4px); /* Difumina un poco más lo que hay detrás */
+      transition: opacity 0.3s ease;
+    }
+
+    /* Cartel de Acuerdo */
+    .modal-box {
+      background: white;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 400px;
+      padding: 30px 24px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      text-align: center;
+      transform: translateY(0);
+      transition: transform 0.3s ease;
+    }
+
+    .modal-icon {
+      background: #f0f4ff;
+      color: #007aff;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 0 auto 16px auto;
+    }
+
+    .modal-icon svg {
+      width: 32px;
+      height: 32px;
+    }
+
+    .modal-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: #1c1c1e;
+      margin: 0 0 12px 0;
+    }
+
+    .modal-text {
+      font-size: 15px;
+      line-height: 1.5;
+      color: #3a3a3c;
+      margin: 0 0 24px 0;
+      text-align: left;
+    }
+
+    .modal-text ul {
+      margin-top: 10px;
+      padding-left: 20px;
+    }
+
+    .modal-text li {
+      margin-bottom: 8px;
+    }
+
+    .btn-accept {
+      background: #007aff;
+      color: white;
+      border: none;
+      width: 100%;
+      padding: 16px;
+      font-size: 16px;
+      font-weight: 600;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 122, 255, 0.3);
+      transition: background 0.2s;
+    }
+
+    .btn-accept:active {
+      background: #005bb5;
+    }
+
+    /* Ocultar elementos cuando se acepta */
+    .hidden {
+      opacity: 0;
+      pointer-events: none;
+      visibility: hidden;
+    }
+    .modal-overlay.hidden .modal-box {
+      transform: translateY(20px);
+    }
+    
+    .demo-reset {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 10px 20px;
+      background: #333;
+      color: white;
+      border: none;
+      border-radius: 20px;
+      cursor: pointer;
+      display: none;
+      z-index: 10;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Fondo de la App -->
+  <div class="app-background" id="appBg">
+    <!-- Simulación de contenido -->
+    <div style="background: white; padding: 20px; margin-bottom: 20px; border-radius: 12px; max-width: 500px; margin: 20px auto; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+      <h2>¡Bienvenido al Salón!</h2>
+      <p>Aquí estarían los anuncios e información confidencial.</p>
+    </div>
+  </div>
+
+  <!-- Modal de Privacidad -->
+  <div class="modal-overlay" id="privacyModal">
+    <div class="modal-box">
+      <div class="modal-icon">
+        <!-- Ícono de escudo -->
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+        </svg>
+      </div>
+      <h2 class="modal-title">Uso Confidencial</h2>
+      <div class="modal-text">
+        <p>Esta aplicación contiene anuncios e información exclusiva para la congregación.</p>
+        <p>Al continuar, te comprometes a:</p>
+        <ul>
+          <li><strong>No compartir</strong> los archivos, fotos ni textos con personas ajenas.</li>
+          <li><strong>No tomar capturas de pantalla</strong> de los anuncios.</li>
+          <li>Hacer un uso responsable y privado de esta herramienta.</li>
+        </ul>
+      </div>
+      <button class="btn-accept" onclick="acceptPrivacy()">Acepto y entiendo</button>
+    </div>
+  </div>
+
+  <button class="demo-reset" id="btnReset" onclick="resetDemo()">Volver a probar el Mockup</button>
+
+  <script>
+    function acceptPrivacy() {
+      // Ocultar el modal
+      document.getElementById('privacyModal').classList.add('hidden');
+      
+      // Quitar el desenfoque del fondo para "entrar" a la app
+      document.getElementById('appBg').classList.add('unblurred');
+      document.body.style.overflow = 'auto'; // Restaurar scroll
+      
+      // Mostrar botón de reinicio para la demo
+      setTimeout(() => {
+        document.getElementById('btnReset').style.display = 'block';
+      }, 500);
+    }
+
+    function resetDemo() {
+      document.getElementById('privacyModal').classList.remove('hidden');
+      document.getElementById('appBg').classList.remove('unblurred');
+      document.body.style.overflow = 'hidden';
+      document.getElementById('btnReset').style.display = 'none';
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Asignaciones · Limpieza a mano</title>
+<style>
+:root{--bg:#F2F5FB;--surface:#fff;--ink:#0F1B2D;--soft:#55667D;--faint:#6B7A90;--line:#E3E9F2;--acc:#2563EB;--acc-t:#1D4ED8;--acc-bg:#DBEAFE;
+--limp:#0891B2;--limp-bg:#CFFAFE;--prof:#7C3AED;--prof-bg:#EDE9FE;--mant:#EA580C;--mant-bg:#FFEDD5;--trab:#059669;--trab-bg:#D1FAE5;--otra:#64748B;--otra-bg:#E2E8F0;
+--bad:#B91C1C;--bad-bg:#FEE2E2;--warn:#B45309;--warn-bg:#FEF3C7;--ok:#059669;--ok-bg:#D1FAE5;--top:linear-gradient(135deg,#0F1B2D,#1E3A8A)}
+*{box-sizing:border-box}
+body{margin:0;background:#E3E7EE;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink)}
+.pg{max-width:1500px;margin:0 auto;padding:28px 22px 6px}
+.pg h1{margin:0 0 6px;font-size:23px}.pg p{margin:0;color:var(--soft);font-size:14.5px;line-height:1.55;max-width:900px}
+.row{max-width:1500px;margin:0 auto;padding:22px 22px 8px;display:flex;gap:24px;flex-wrap:wrap}
+.dev{width:330px}
+.ph{width:330px;height:700px;border-radius:40px;background:#101214;padding:9px;box-shadow:0 24px 50px -20px rgba(15,27,45,.45)}
+.sc{width:100%;height:100%;border-radius:32px;overflow:hidden;position:relative;background:var(--bg)}
+.cap{margin-top:12px;padding:0 4px}.cap b{display:block;font-size:14px}.cap span{display:block;font-size:12.5px;color:var(--soft);line-height:1.45;margin-top:3px}
+.top{background:var(--top);color:#fff;padding:14px 16px 0}
+.top .r{display:flex;align-items:center;gap:8px;font-size:12px}
+.top .r b{font-size:15px}.top .r .badge{background:rgba(255,255,255,.18);border-radius:999px;padding:3px 9px;font-size:11px;font-weight:700}
+.top .r .sp{flex:1}.top .r .av{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.22);display:grid;place-items:center;font-size:11px;font-weight:700}
+.tabs{display:flex;gap:2px;margin-top:10px;overflow:hidden}
+.tabs span{flex:1 1 auto;text-align:center;font-size:10.5px;padding-left:2px;padding-right:2px;font-weight:600;color:rgba(255,255,255,.72);padding:9px 0 10px;border-bottom:2.5px solid transparent;white-space:nowrap}
+.tabs span.on{color:#fff;border-color:#fff}
+.tabs span.new{position:relative}
+.tabs span.new::after{content:"nuevo";position:absolute;top:0;right:2px;font-size:8px;background:#F59E0B;color:#111;border-radius:4px;padding:0 3px}
+.in{padding:12px 14px}
+.card{background:var(--surface);border-radius:18px;box-shadow:0 1px 2px rgba(15,27,45,.04),0 6px 18px rgba(15,27,45,.06);padding:12px 14px;margin-bottom:10px}
+.sec{font-size:11.5px;font-weight:700;color:var(--soft);text-transform:uppercase;letter-spacing:.05em;margin:12px 2px 7px;display:flex;justify-content:space-between;align-items:center}
+.sec a{color:var(--acc-t);text-transform:none;letter-spacing:0;font-size:12px}
+.week{display:flex;gap:10px;align-items:center}
+.week .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:20px;flex-shrink:0}
+.week b{font-size:14.5px;display:block}.week small{font-size:12px;color:var(--soft);display:block;line-height:1.35}
+.tg{display:inline-block;font-size:10.5px;font-weight:700;border-radius:6px;padding:2px 7px;margin-top:5px}
+.seg{display:flex;background:#E8EDF6;border-radius:12px;padding:3px;margin:2px 0 10px}
+.seg span{flex:1;text-align:center;font-size:11.5px;font-weight:600;color:var(--soft);padding:6px 0;border-radius:9px}
+.seg span.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(15,27,45,.1)}
+/* calendario */
+.cal{padding:10px 10px 8px}
+.cal .hd{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:14px;margin:0 4px 8px}
+.cal .hd span{color:var(--acc-t);font-size:18px}
+.g{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+.g .w{font-size:9.5px;font-weight:700;color:var(--faint);padding-bottom:3px}
+.g .d{height:38px;border-radius:9px;font-size:11.5px;font-weight:600;padding-top:3px;position:relative;color:var(--ink)}
+.g .d.o{color:#B7C1CF}
+.g .d.t{background:var(--acc);color:#fff}
+.g .d i{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);display:flex;gap:2px}
+.g .d i b{width:5px;height:5px;border-radius:50%}
+.lg{display:flex;flex-wrap:wrap;gap:8px 12px;font-size:10.5px;color:var(--soft);margin:8px 4px 0}
+.lg span{display:inline-flex;align-items:center;gap:4px}.lg span i{width:8px;height:8px;border-radius:50%}
+.ev{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.ev:first-child{border-top:none;padding-top:2px}
+.ev .dt{width:40px;text-align:center;flex-shrink:0}
+.ev .dt small{display:block;font-size:9.5px;font-weight:700;color:var(--faint);text-transform:uppercase}
+.ev .dt b{font-size:17px}
+.ev .bar{width:4px;align-self:stretch;border-radius:4px}
+.ev .tx{flex:1;min-width:0}.ev .tx b{font-size:13px;display:block}.ev .tx small{font-size:11.5px;color:var(--soft)}
+.st{font-size:10.5px;font-weight:700;border-radius:999px;padding:3px 8px;white-space:nowrap}
+.fab{position:absolute;right:16px;bottom:16px;width:52px;height:52px;border-radius:16px;background:var(--acc);color:#fff;display:grid;place-items:center;font-size:26px;box-shadow:0 10px 20px -8px rgba(37,99,235,.7)}
+/* rotación */
+.lbl{font-size:10.5px;font-weight:700;color:var(--faint);text-transform:uppercase;letter-spacing:.05em;margin:10px 2px 5px}
+.fld{background:#F8FAFD;border:1px solid var(--line);border-radius:11px;padding:8px 10px;font-size:13px}
+.chips{display:flex;gap:5px;flex-wrap:wrap}
+.chips span{font-size:12px;font-weight:600;border:1.5px solid var(--line);border-radius:999px;padding:5px 10px;background:#fff}
+.chips span.on{background:var(--acc-bg);border-color:var(--acc);color:var(--acc-t)}
+.ord{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:13px}
+.ord:first-child{border-top:none}
+.ord .nn{width:22px;height:22px;border-radius:50%;background:var(--limp-bg);color:var(--limp);font-size:11px;font-weight:800;display:grid;place-items:center}
+.ord .h{margin-left:auto;color:var(--faint);font-size:15px;letter-spacing:-2px}
+.ord small{color:var(--soft);font-size:11px}
+.pre{display:flex;gap:6px;align-items:center;font-size:12px;padding:5px 0}
+.pre b{width:66px;font-size:12px}
+.btnp{display:block;text-align:center;background:var(--acc);color:#fff;border-radius:12px;padding:11px;font-weight:700;font-size:13.5px;margin-top:10px}
+/* mantenimiento */
+.mt{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.mt:first-child{border-top:none;padding-top:2px}
+.mt .ic{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-size:17px;flex-shrink:0;background:var(--mant-bg)}
+.mt .tx{flex:1;min-width:0}.mt b{font-size:13px;display:block}.mt small{font-size:11px;color:var(--soft);display:block}
+.mt .ok{font-size:11px;font-weight:700;color:var(--acc-t);border:1.5px solid var(--acc-bg);border-radius:9px;padding:5px 8px;white-space:nowrap}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:10px}
+.kp div{background:#fff;border-radius:14px;padding:9px;text-align:center;box-shadow:0 1px 2px rgba(15,27,45,.04),0 6px 18px rgba(15,27,45,.06)}
+.kp b{display:block;font-size:19px}.kp small{font-size:10.5px;color:var(--soft)}
+/* vista */
+.vtop{background:var(--top);color:#fff;padding:16px 16px 18px}
+.vtop small{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.8}
+.vtop h3{margin:4px 0 0;font-size:19px}
+.hero{border-radius:18px;padding:14px;color:#fff;background:linear-gradient(135deg,#0E7490,#0891B2);box-shadow:0 12px 24px -14px rgba(8,145,178,.8)}
+.hero small{font-size:11px;font-weight:700;opacity:.85;text-transform:uppercase;letter-spacing:.05em}
+.hero b{display:block;font-size:18px;margin:4px 0 2px}.hero p{margin:0;font-size:12.5px;opacity:.92}
+.chk{display:flex;gap:8px;align-items:center;font-size:12.5px;padding:6px 0;border-top:1px solid var(--line)}
+.chk:first-child{border-top:none}
+.chk i{width:18px;height:18px;border-radius:6px;border:1.5px solid #B7C1CF;flex-shrink:0;font-style:normal;font-size:11px;display:grid;place-items:center;color:#fff}
+.chk i.y{background:var(--limp);border-color:var(--limp)}
+.chk.done span{color:var(--faint);text-decoration:line-through}
+.notes{max-width:1500px;margin:0 auto;padding:16px 22px 44px;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.n{background:#fff;border-radius:16px;padding:15px 17px;font-size:13.5px;line-height:1.55}.n h3{margin:0 0 6px;font-size:14.5px}.n p{margin:0;color:#3B4A5E}
+
+:root{--pin:#DB2777;--pin-bg:#FCE7F3;--rep:#EA580C;--rep-bg:#FFEDD5;--jar:#16A34A;--jar-bg:#DCFCE7}
+.frm .row2{display:flex;gap:8px}.frm .row2>div{flex:1}
+.sel{display:flex;justify-content:space-between;align-items:center}
+.vol{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.av2{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:800;color:#fff;margin-right:-6px;border:2px solid #fff}
+.av2.e{background:#EEF2F7;border:2px dashed #B7C1CF;color:var(--faint)}
+.mat{display:flex;gap:8px;align-items:center;font-size:12.5px;padding:6px 0;border-top:1px solid var(--line)}
+.mat:first-child{border-top:none}
+.mat i{width:18px;height:18px;border-radius:6px;border:1.5px solid #B7C1CF;font-style:normal;font-size:11px;display:grid;place-items:center;color:#fff;flex-shrink:0}
+.mat i.y{background:var(--trab);border-color:var(--trab)}
+.dhero{border-radius:18px;padding:14px;color:#fff;background:linear-gradient(135deg,#BE185D,#DB2777);margin-bottom:10px}
+.dhero small{font-size:10.5px;font-weight:700;opacity:.85;text-transform:uppercase;letter-spacing:.05em}.dhero b{display:block;font-size:18px;margin:4px 0 3px}.dhero p{margin:0;font-size:12.5px;opacity:.92}
+.twob{display:flex;gap:8px;margin-top:10px}.twob span{flex:1;text-align:center;border-radius:12px;padding:10px;font-weight:700;font-size:13px}
+.twob .p{background:var(--acc);color:#fff}.twob .o{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.stp{display:flex;gap:6px;margin:2px 0 10px}.stp span{flex:1;text-align:center;font-size:10.5px;font-weight:700;border-radius:9px;padding:6px 0;background:#E8EDF6;color:var(--soft)}
+.stp span.on{background:var(--acc);color:#fff}
+
+.ps{background:var(--surface);border:2px solid var(--acc);border-radius:16px;padding:12px 14px;margin-bottom:10px}
+.ps h4{margin:0;font-size:14px}.ps small{font-size:11px;color:var(--soft)}
+.prow{display:flex;gap:8px;align-items:center;font-size:12.5px;padding:7px 0;border-top:1px solid var(--line)}
+.prow:first-of-type{border-top:none}.prow .pd{width:52px;font-size:10.5px;font-weight:800;color:var(--acc-t)}
+.prow .tt{flex:1}.prow .rl{font-size:10px;font-weight:700;border-radius:6px;padding:2px 6px}
+.new{background:#FEF3C7;border-radius:10px;margin:0 -6px;padding:7px 6px!important}
+.st.done{background:var(--ok-bg);color:var(--ok)}
+.shd{position:absolute;inset:0;background:rgba(10,20,35,.45)}
+.bsh{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:26px 26px 0 0;padding:10px 18px 20px}
+.bsh .gr{width:38px;height:5px;border-radius:5px;background:#D5DCE6;margin:0 auto 12px}
+.bsh h3{margin:0;font-size:18px}.bsh .sub{font-size:12.5px;color:var(--soft);margin:3px 0 12px}
+.box{background:#F8FAFD;border:1px solid var(--line);border-radius:14px;padding:4px 12px;margin-bottom:10px}
+.box div{display:flex;gap:9px;font-size:12.5px;padding:7px 0;border-top:1px solid var(--line)}.box div:first-child{border-top:none}
+.box span{width:18px;text-align:center}
+.who{display:flex;align-items:center;gap:10px;background:var(--acc-bg);border-radius:14px;padding:10px 12px;margin-bottom:10px;font-size:13px}
+.who .av2{margin:0;width:32px;height:32px;font-size:11px}
+.cm{border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:12.5px;color:var(--faint);margin-bottom:12px}
+.bb{display:block;text-align:center;border-radius:14px;padding:13px;font-weight:700;font-size:14px;margin-top:8px}
+.bb.p{background:var(--acc);color:#fff}.bb.o{box-shadow:inset 0 0 0 1.5px var(--line);color:var(--ink)}.bb.r{background:#FEE2E2;color:var(--bad)}
+.toast2{position:absolute;left:14px;right:14px;bottom:18px;background:#0F1B2D;color:#fff;border-radius:14px;padding:12px 14px;font-size:12.5px;display:flex;gap:10px;align-items:center}
+.toast2 b{color:#86EFAC}
+.notif{position:absolute;left:10px;right:10px;top:40px;background:rgba(255,255,255,.97);border-radius:18px;padding:11px 12px;box-shadow:0 10px 30px rgba(15,27,45,.25);display:flex;gap:10px;font-size:12px;z-index:5}
+.notif i{width:34px;height:34px;border-radius:9px;background:var(--acc);color:#fff;display:grid;place-items:center;font-style:normal;flex-shrink:0}
+.notif b{display:block;font-size:12.5px}
+</style><style>
+.nmrow{display:flex;align-items:center;justify-content:space-between;gap:6px}.nmrow b{display:inline!important}
+.wk .tx .l2{white-space:nowrap}.wk .tx{overflow:hidden}
+.bsh{text-align:left}
+.ck span{text-align:left}.nmrow:empty{display:none}
+.inf{font-size:11.5px;color:var(--soft);background:#F8FAFD;border:1px dashed var(--line);border-radius:10px;padding:8px 10px;margin-top:8px;line-height:1.45}
+.pdf{font-size:8.5px;padding:14px 10px}.pdf td,.pdf th{white-space:nowrap;padding:4px 2px}
+</style></head><style>
+.seg{display:flex;background:#EEF2F7;border-radius:12px;padding:3px;margin-bottom:10px}
+.seg span{flex:1;text-align:center;font-size:12px;font-weight:700;padding:7px 2px;border-radius:9px;color:var(--soft)}
+.seg span.on{background:#0F1B2D;color:#fff}
+.mn{display:flex;align-items:center;gap:6px;margin:2px 0 10px}.mn i{font-style:normal;width:30px;height:30px;border:1px solid var(--line);border-radius:9px;display:grid;place-items:center;background:#fff}
+.mn b{flex:1;text-align:center;font-size:15px}
+.wk{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:7px}
+.wk .d{width:50px;text-align:center;font-size:10px;font-weight:800;color:var(--soft);line-height:1.15;flex-shrink:0}.wk .d b{display:block;font-size:15px;color:var(--ink)}
+.wk .tx{flex:1;min-width:0;white-space:nowrap}.wk .tx b,.wk .tx small{overflow:hidden;text-overflow:ellipsis}.wk .tx b{display:block;font-size:14px}.wk .tx small{display:block;font-size:11.5px;color:var(--soft)}
+.tg{font-size:10px;font-weight:800;border-radius:8px;padding:3px 7px;white-space:nowrap}
+.tg.fx{background:#DCFCE7;color:#166534}.tg.sg{background:#EDE9FE;color:#6D28D9}.tg.ot{background:#F1F5F9;color:#64748B}.tg.no{background:#FEE2E2;color:#B91C1C}
+.wk.sg{border:1.5px dashed #A78BFA;background:#FAF5FF}
+.wk.vac{border:1.5px dashed var(--line);background:#F8FAFC}.wk.vac .tx b{color:var(--faint)}
+.wk.ot{background:#F8FAFC}.wk.ot .tx b{color:#64748B}
+.wk.hl{outline:2.5px solid var(--acc);outline-offset:-1px}
+.bt2{display:flex;gap:8px;margin-top:10px}.bt2 span{flex:1;text-align:center;border-radius:12px;padding:11px 6px;font-size:12.5px;font-weight:800}
+.bt2 .p{background:var(--acc);color:#fff}.bt2 .o{background:#fff;box-shadow:inset 0 0 0 1.5px var(--line)}
+.lnk{display:block;text-align:center;font-size:12.5px;font-weight:700;color:var(--acc);margin-top:12px}
+.op{display:flex;align-items:center;gap:10px;padding:10px 4px;border-top:1px solid var(--line);font-size:13.5px}
+.op:first-child{border-top:none}.op .nm{flex:1;text-align:left}.op .nm small{display:block;font-size:11px;color:var(--soft)}
+.op.on{background:var(--acc-bg);border-radius:10px;padding-left:10px;padding-right:10px}
+.grp{font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);margin:10px 2px 2px}
+.rr{display:flex;align-items:center;gap:9px;padding:8px 0;border-top:1px solid var(--line);font-size:13px}.rr:first-child{border-top:none}
+.rr .nn{width:24px;height:24px;border-radius:7px;background:#EEF2F7;display:grid;place-items:center;font-weight:800;font-size:12px}
+.rr .nm{flex:1}.rr i{font-style:normal;color:var(--faint);font-size:14px}
+.pl{display:inline-block;border-radius:999px;padding:6px 11px;font-size:11.5px;font-weight:700;margin:0 4px 6px 0;background:#fff;box-shadow:inset 0 0 0 1.5px var(--line)}
+.pl.on{background:var(--acc);color:#fff;box-shadow:none}
+.lb2{font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--faint);margin:12px 2px 6px}
+.toast3{position:absolute;left:12px;right:12px;bottom:16px;background:#0F1B2D;color:#fff;border-radius:14px;padding:11px 14px;font-size:12.5px;display:flex;align-items:center;gap:10px}
+.toast3 b{flex:1}.toast3 u{color:#93C5FD;font-weight:800;text-decoration:none}
+</style><style>
+.wk .tx .l2{display:flex;gap:6px;align-items:center;font-size:11.5px;color:var(--ink);margin-top:3px}
+.wk .tx .l2 i{font-style:normal;font-size:10px;font-weight:800;color:#0E7490;background:#CFFAFE;border-radius:6px;padding:1px 6px}
+.wk .tx .l2 i.r{color:#1D4ED8;background:#DBEAFE}
+.lz{border:1px solid var(--line);border-radius:14px;background:#fff;padding:10px 12px;margin-bottom:8px}
+.lz h5{margin:0 0 2px;font-size:13.5px;display:flex;justify-content:space-between}
+.lz p{margin:0;font-size:11.5px;color:var(--soft);line-height:1.45}
+.sw{display:flex;align-items:center;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:12px}
+.sw span{flex:1}.sw b.t{width:34px;height:20px;border-radius:999px;background:var(--acc);position:relative;flex-shrink:0}
+.sw b.t:after{content:'';position:absolute;right:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff}
+.sw b.t.off{background:#CBD5E1}.sw b.t.off:after{right:auto;left:2px}
+.pdf{background:#fff;border-radius:6px;box-shadow:0 6px 20px rgba(0,0,0,.18);padding:16px 14px;font-size:10px;margin:6px 4px}
+.pdf h4{margin:0;font-size:13px}.pdf .s{color:#64748B;margin-bottom:8px}
+.pdf table{width:100%;border-collapse:collapse}.pdf th{text-align:left;font-size:8.5px;text-transform:uppercase;color:#64748B;border-bottom:1.5px solid #0F1B2D;padding:4px 3px}
+.pdf td{border-bottom:1px solid #E2E8F0;padding:5px 3px;vertical-align:top}.pdf td.g{font-weight:700}.pdf td.o{color:#94A3B8}
+.pdf .ft{margin-top:8px;color:#64748B;font-size:9px;line-height:1.4}
+.ck{display:flex;align-items:center;gap:10px;padding:9px 2px;border-top:1px solid var(--line);font-size:13px}.ck:first-child{border-top:none}
+.ck i{font-style:normal;width:18px;height:18px;border-radius:5px;border:1.5px solid var(--line);display:grid;place-items:center;font-size:11px;flex-shrink:0}
+.ck i.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.ck span{flex:1}.ck small{display:block;color:var(--soft);font-size:11px}
+</style><body><header class="pg"><h1>Limpieza: a mano, sugerida y compartida</h1><p>Dos limpiezas por semana (después de las reuniones y la general), por grupo completo. Hoy las hace el mismo grupo, pero queda listo por si cambia.</p></header><div class="row"><div class="dev"><div class="ph"><div class="sc"><div class="top"><div class="r"><b>Asignaciones</b><span class="badge">SALON2026</span><span class="sp"></span><span class="av">HE</span></div><div class="tabs"><span>Programa</span><span>Hermanos</span><span>Territorios</span><span class="on">Salón</span><span>Ajustes</span></div></div><div class="in"><div class="seg"><span>Calendario</span><span>Trabajos</span><span class="on">Limpieza</span></div><div class="mn"><i>‹</i><b>Octubre 2026</b><i>›</i></div><div class="wk "><span class="d">SEM<b>28/9</b></span><span class="tx"><span class="nmrow"><b>Grupo 2</b><span class="tg fx">✓ Cargado</span></span><span class="l2"><i class="r">Reuniones</i>jue 1 y dom 4</span><span class="l2"><i>General</i>sáb 3 · 9:00</span></span></div><div class="wk "><span class="d">SEM<b>5/10</b></span><span class="tx"><span class="nmrow"><b>Grupo 3</b><span class="tg fx">✓ Cargado</span></span><span class="l2"><i class="r">Reuniones</i>jue 8 y dom 11</span><span class="l2"><i>General</i>sáb 10 · 9:00</span></span></div><div class="wk ot"><span class="d">SEM<b>12/10</b></span><span class="tx"><span class="nmrow"><b>Paraná Sur</b><span class="tg ot">Compartido</span></span><span class="l2"><i class="r">Reuniones</i>jue 15 y dom 18</span><span class="l2"><i>General</i>sáb 17</span></span></div><div class="wk ot"><span class="d">SEM<b>19/10</b></span><span class="tx"><span class="nmrow"><b>Paraná Sur</b><span class="tg ot">Compartido</span></span><span class="l2"><i class="r">Reuniones</i>jue 22 y dom 25</span><span class="l2"><i>General</i>sáb 24</span></span></div><div class="wk sg"><span class="d">SEM<b>26/10</b></span><span class="tx"><span class="nmrow"><b>Grupo 1</b><span class="tg sg">✨ Sugerido</span></span><span class="l2"><i class="r">Reuniones</i>jue 29 y dom 1</span><span class="l2"><i>General</i>sáb 31 · 9:00</span></span></div><div class="bt2"><span class="p">✨ Sugerir</span><span class="o">📄 Compartir</span></div></div></div></div><div class="cap"><b>1 · El mes</b><span>Como la general la hace <strong>el mismo grupo</strong>, cada semana tiene un solo grupo con sus dos limpiezas: después de las reuniones y la general del sábado.</span></div></div><div class="dev"><div class="ph"><div class="sc"><div class="top"><div class="r"><b>Asignaciones</b><span class="badge">SALON2026</span><span class="sp"></span><span class="av">HE</span></div><div class="tabs"><span>Programa</span><span>Hermanos</span><span>Territorios</span><span class="on">Salón</span><span>Ajustes</span></div></div><div class="in" style="padding-top:12px"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><span style="font-size:18px">‹</span><b style="font-size:16px">Ajustes de la limpieza</b></div><div class="lb2">Limpiezas</div><div class="lz"><h5>🧹 Después de las reuniones <span style="color:var(--acc);font-size:12px">Editar</span></h5><p>Jueves y domingo, al terminar · 5 tareas</p></div><div class="lz"><h5>🧽 Limpieza general <span style="color:var(--acc);font-size:12px">Editar</span></h5><p>Sábado · 9:00 · 8 tareas (vidrios, sillas, cocina…)</p><div class="sw"><span><b>La hace el mismo grupo</b> que la de las reuniones</span><b class="t"></b></div></div><span class="lnk" style="margin:2px 0 6px">＋ Agregar otra limpieza</span><div class="lb2">Orden para sugerir</div><div class="card" style="padding:4px 12px"><div class="rr"><span class="nn">1</span><span class="nm">Grupo 1</span><i>↑ ↓</i></div><div class="rr"><span class="nn">2</span><span class="nm">Grupo 2</span><i>↑ ↓</i></div><div class="rr"><span class="nn">3</span><span class="nm">Grupo 3</span><i>↑ ↓</i></div><div class="rr"><span class="nn">4</span><span class="nm">Grupo 4</span><i>↑ ↓</i></div></div><div class="lb2">Salón compartido</div><div class="card" style="padding:10px 12px;font-size:13px"><b>Paraná Sur</b> <span style="font-size:11.5px;color:var(--soft)">· semanas</span> <span class="pl" style="margin-left:4px">1</span><span class="pl">2</span><span class="pl on">3</span><span class="pl on">4</span><span class="pl">5</span></div></div></div></div><div class="cap"><b>2 · Ajustes: varias limpiezas</b><span>Cada una con su día, hora y tareas. En la general, el interruptor <strong>"La hace el mismo grupo"</strong> (prendido hoy). Se pueden agregar otras.</span></div></div><div class="dev"><div class="ph"><div class="sc"><div class="top"><div class="r"><b>Asignaciones</b><span class="badge">SALON2026</span><span class="sp"></span><span class="av">HE</span></div><div class="tabs"><span>Programa</span><span>Hermanos</span><span>Territorios</span><span class="on">Salón</span><span>Ajustes</span></div></div><div class="in"><div class="seg"><span>Calendario</span><span>Trabajos</span><span class="on">Limpieza</span></div><div class="mn"><i>‹</i><b>Noviembre 2026</b><i>›</i></div><div class="wk sg"><span class="d">SEM<b>2/11</b></span><span class="tx"><span class="l2"><i class="r">Reuniones</i><strong>Grupo 4</strong></span><span class="l2"><i>General</i><strong>Grupo 1</strong> · sáb 7</span></span><span class="tg sg">✨</span></div><div class="wk "><span class="d">SEM<b>9/11</b></span><span class="tx"><span class="l2"><i class="r">Reuniones</i><strong>Grupo 2</strong></span><span class="l2"><i>General</i><strong>Grupo 4</strong> · sáb 14</span></span><span class="tg fx">✓</span></div><div class="wk ot"><span class="d">SEM<b>16/11</b></span><span class="tx"><span class="nmrow"><b>Paraná Sur</b><span class="tg ot">Compartido</span></span><span class="l2" style="color:var(--soft)">Toda la semana</span></span></div><div class="wk vac"><span class="d">SEM<b>23/11</b></span><span class="tx"><span class="l2"><i class="r">Reuniones</i><strong>Grupo 3</strong></span><span class="l2"><i>General</i><span style="color:var(--faint)">Sin cargar · <strong style="color:var(--acc)">Elegir</strong></span></span></span></div><div class="inf">Si algún día la general la hace <b>otro grupo</b>: se apaga "La hace el mismo grupo" y cada semana tiene dos renglones, cada uno con su grupo y sus sugerencias.</div></div></div></div><div class="cap"><b>3 · Si en el futuro cambia</b><span>Con el interruptor apagado, cada semana tiene dos renglones, cada uno con su grupo, cargado a mano o sugerido por separado. Lo ya cargado no se toca.</span></div></div><div class="dev"><div class="ph"><div class="sc"><div class="top"><div class="r"><b>Asignaciones</b><span class="badge">SALON2026</span><span class="sp"></span><span class="av">HE</span></div><div class="tabs"><span>Programa</span><span>Hermanos</span><span>Territorios</span><span class="on">Salón</span><span>Ajustes</span></div></div><div class="in"><div class="seg"><span>Calendario</span><span>Trabajos</span><span class="on">Limpieza</span></div><div class="mn"><i>‹</i><b>Octubre 2026</b><i>›</i></div><div class="wk "><span class="d">SEM<b>28/9</b></span><span class="tx"><span class="nmrow"><b>Grupo 2</b><span class="tg fx">✓ Cargado</span></span><span class="l2"><i class="r">Reuniones</i>jue 1 y dom 4</span><span class="l2"><i>General</i>sáb 3 · 9:00</span></span></div><div class="wk "><span class="d">SEM<b>5/10</b></span><span class="tx"><span class="nmrow"><b>Grupo 3</b><span class="tg fx">✓ Cargado</span></span><span class="l2"><i class="r">Reuniones</i>jue 8 y dom 11</span><span class="l2"><i>General</i>sáb 10 · 9:00</span></span></div><div class="wk ot"><span class="d">SEM<b>12/10</b></span><span class="tx"><span class="nmrow"><b>Paraná Sur</b><span class="tg ot">Compartido</span></span><span class="l2"><i class="r">Reuniones</i>jue 15 y dom 18</span><span class="l2"><i>General</i>sáb 17</span></span></div><div class="wk ot"><span class="d">SEM<b>19/10</b></span><span class="tx"><span class="nmrow"><b>Paraná Sur</b><span class="tg ot">Compartido</span></span><span class="l2"><i class="r">Reuniones</i>jue 22 y dom 25</span><span class="l2"><i>General</i>sáb 24</span></span></div><div class="wk sg"><span class="d">SEM<b>26/10</b></span><span class="tx"><span class="nmrow"><b>Grupo 1</b><span class="tg sg">✨ Sugerido</span></span><span class="l2"><i class="r">Reuniones</i>jue 29 y dom 1</span><span class="l2"><i>General</i>sáb 31 · 9:00</span></span></div></div><div class="shd"></div><div class="bsh"><div class="gr"></div><h3>Compartir la limpieza</h3><div class="sub">Un PDF para mandar por WhatsApp o imprimir.</div><div class="lb2" style="margin-top:4px">Período</div><span class="pl">Este mes</span><span class="pl on">2 meses</span><span class="pl">3 meses</span><div class="lb2">Incluir</div><div class="box" style="padding:2px 10px"><div class="ck"><i class="on">✓</i><span>Limpieza<small>Semana, días y grupo (reuniones y general)</small></span></div><div class="ck"><i>&nbsp;</i><span>Trabajos del Salón<small>Fecha, qué se hace, responsable y auxiliar</small></span></div><div class="ck"><i class="on">✓</i><span>Tareas de cada limpieza<small>Al pie, para el tablero</small></span></div></div><span class="bb p">Compartir PDF</span><span class="bb o">Descargar</span></div></div></div><div class="cap"><b>4 · Compartir</b><span>Período (este mes, 2 o 3), qué incluir (limpieza, trabajos del Salón, tareas) y se comparte por WhatsApp o se descarga.</span></div></div><div class="dev"><div class="ph"><div class="sc"><div style="background:#E2E8F0;height:100%;padding:16px 6px;box-sizing:border-box"><div class="pdf"><h4>Limpieza del Salón — San Agustín</h4><div class="s">Octubre y noviembre 2026 · por grupos</div><table><tr><th>Semana</th><th>Reuniones</th><th>General</th><th>Limpia</th></tr><tr><td>28/9</td><td>jue 1 · dom 4</td><td>sáb 3 · 9:00</td><td class="g">Grupo 2</td></tr><tr><td>5/10</td><td>jue 8 · dom 11</td><td>sáb 10 · 9:00</td><td class="g">Grupo 3</td></tr><tr><td>12/10</td><td>jue 15 · dom 18</td><td>sáb 17</td><td class="o">Paraná Sur</td></tr><tr><td>19/10</td><td>jue 22 · dom 25</td><td>sáb 24</td><td class="o">Paraná Sur</td></tr><tr><td>26/10</td><td>jue 29 · dom 1</td><td>sáb 31 · 9:00</td><td class="g">Grupo 1</td></tr><tr><td>2/11</td><td>jue 5 · dom 8</td><td>sáb 7 · 9:00</td><td class="g">Grupo 4</td></tr><tr><td>9/11</td><td>jue 12 · dom 15</td><td>sáb 14 · 9:00</td><td class="g">Grupo 2</td></tr><tr><td>16/11</td><td>jue 19 · dom 22</td><td>sáb 21</td><td class="o">Paraná Sur</td></tr><tr><td>23/11</td><td>jue 26 · dom 29</td><td>sáb 28 · 9:00</td><td class="g">Grupo 3</td></tr><tr><td>30/11</td><td>—</td><td>—</td><td class="o">Asamblea</td></tr></table><div class="ft"><b>Después de las reuniones:</b> barrer y trapear · baños · cestos · plataforma · sillas.<br><b>Limpieza general:</b> vidrios · sillas a fondo · alfombras · cocina · patio · …</div></div></div></div></div><div class="cap"><b>5 · El PDF</b><span>Una hoja A4 con cada semana, los días de las dos limpiezas y quién limpia; al pie, las tareas.</span></div></div></div><section class="notes">
+<div class="n"><h3>✍️ Cargar lo actual</h3><p>Tocás cada semana y elegís el grupo. Lo cargado a mano nunca lo pisa "Sugerir", y "Deshacer" vuelve atrás una sugerencia.</p></div>
+<div class="n"><h3>👀 Los hermanos</h3><p>Ven "Le toca a tu grupo" con las dos limpiezas: jue y dom después de la reunión, y el sábado a las 9:00 la general, cada una con sus tareas para tildar.</p></div>
+<div class="n"><h3>🔔 Recordatorios</h3><p>La víspera de cada limpieza le llega al grupo. Una semana sin cargar no se muestra ni se avisa.</p></div>
+<div class="n"><h3>📜 Historial</h3><p>Cada semana queda guardada: se sabe quién limpió y cuándo, las sugerencias son parejas y cambiar el orden no mueve lo pasado.</p></div>
+</section></body></html>

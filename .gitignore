@@ -6,3 +6,6 @@ firebase-debug.log*
 Thumbs.db
 *.local
 .env
+
+# Archivos de la PPAM (otro proyecto), apartados para mover
+PPAM - mover a otro proyecto/

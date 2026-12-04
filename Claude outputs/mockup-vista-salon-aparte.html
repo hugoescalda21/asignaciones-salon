@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vista · Salón aparte</title>
+<style>
+:root{--bg:#F2F5FB;--surface:#fff;--ink:#0F1B2D;--soft:#55667D;--faint:#6B7A90;--line:#E3E9F2;--acc:#2563EB;--acc-t:#1D4ED8;--acc-bg:#DBEAFE;
+--limp:#0891B2;--limp-bg:#CFFAFE;--prof:#7C3AED;--prof-bg:#EDE9FE;--mant:#EA580C;--mant-bg:#FFEDD5;--trab:#059669;--trab-bg:#D1FAE5;--otra:#64748B;--otra-bg:#E2E8F0;
+--bad:#B91C1C;--bad-bg:#FEE2E2;--warn:#B45309;--warn-bg:#FEF3C7;--ok:#059669;--ok-bg:#D1FAE5;--top:linear-gradient(135deg,#0F1B2D,#1E3A8A)}
+*{box-sizing:border-box}
+body{margin:0;background:#E3E7EE;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink)}
+.pg{max-width:1500px;margin:0 auto;padding:28px 22px 6px}
+.pg h1{margin:0 0 6px;font-size:23px}.pg p{margin:0;color:var(--soft);font-size:14.5px;line-height:1.55;max-width:900px}
+.row{max-width:1500px;margin:0 auto;padding:22px 22px 8px;display:flex;gap:24px;flex-wrap:wrap}
+.dev{width:330px}
+.ph{width:330px;height:700px;border-radius:40px;background:#101214;padding:9px;box-shadow:0 24px 50px -20px rgba(15,27,45,.45)}
+.sc{width:100%;height:100%;border-radius:32px;overflow:hidden;position:relative;background:var(--bg)}
+.cap{margin-top:12px;padding:0 4px}.cap b{display:block;font-size:14px}.cap span{display:block;font-size:12.5px;color:var(--soft);line-height:1.45;margin-top:3px}
+.top{background:var(--top);color:#fff;padding:14px 16px 0}
+.top .r{display:flex;align-items:center;gap:8px;font-size:12px}
+.top .r b{font-size:15px}.top .r .badge{background:rgba(255,255,255,.18);border-radius:999px;padding:3px 9px;font-size:11px;font-weight:700}
+.top .r .sp{flex:1}.top .r .av{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.22);display:grid;place-items:center;font-size:11px;font-weight:700}
+.tabs{display:flex;gap:2px;margin-top:10px;overflow:hidden}
+.tabs span{flex:1 1 auto;text-align:center;font-size:10.5px;padding-left:2px;padding-right:2px;font-weight:600;color:rgba(255,255,255,.72);padding:9px 0 10px;border-bottom:2.5px solid transparent;white-space:nowrap}
+.tabs span.on{color:#fff;border-color:#fff}
+.tabs span.new{position:relative}
+.tabs span.new::after{content:"nuevo";position:absolute;top:0;right:2px;font-size:8px;background:#F59E0B;color:#111;border-radius:4px;padding:0 3px}
+.in{padding:12px 14px}
+.card{background:var(--surface);border-radius:18px;box-shadow:0 1px 2px rgba(15,27,45,.04),0 6px 18px rgba(15,27,45,.06);padding:12px 14px;margin-bottom:10px}
+.sec{font-size:11.5px;font-weight:700;color:var(--soft);text-transform:uppercase;letter-spacing:.05em;margin:12px 2px 7px;display:flex;justify-content:space-between;align-items:center}
+.sec a{color:var(--acc-t);text-transform:none;letter-spacing:0;font-size:12px}
+.week{display:flex;gap:10px;align-items:center}
+.week .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:20px;flex-shrink:0}
+.week b{font-size:14.5px;display:block}.week small{font-size:12px;color:var(--soft);display:block;line-height:1.35}
+.tg{display:inline-block;font-size:10.5px;font-weight:700;border-radius:6px;padding:2px 7px;margin-top:5px}
+.seg{display:flex;background:#E8EDF6;border-radius:12px;padding:3px;margin:2px 0 10px}
+.seg span{flex:1;text-align:center;font-size:11.5px;font-weight:600;color:var(--soft);padding:6px 0;border-radius:9px}
+.seg span.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(15,27,45,.1)}
+/* calendario */
+.cal{padding:10px 10px 8px}
+.cal .hd{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:14px;margin:0 4px 8px}
+.cal .hd span{color:var(--acc-t);font-size:18px}
+.g{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+.g .w{font-size:9.5px;font-weight:700;color:var(--faint);padding-bottom:3px}
+.g .d{height:38px;border-radius:9px;font-size:11.5px;font-weight:600;padding-top:3px;position:relative;color:var(--ink)}
+.g .d.o{color:#B7C1CF}
+.g .d.t{background:var(--acc);color:#fff}
+.g .d i{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);display:flex;gap:2px}
+.g .d i b{width:5px;height:5px;border-radius:50%}
+.lg{display:flex;flex-wrap:wrap;gap:8px 12px;font-size:10.5px;color:var(--soft);margin:8px 4px 0}
+.lg span{display:inline-flex;align-items:center;gap:4px}.lg span i{width:8px;height:8px;border-radius:50%}
+.ev{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.ev:first-child{border-top:none;padding-top:2px}
+.ev .dt{width:40px;text-align:center;flex-shrink:0}
+.ev .dt small{display:block;font-size:9.5px;font-weight:700;color:var(--faint);text-transform:uppercase}
+.ev .dt b{font-size:17px}
+.ev .bar{width:4px;align-self:stretch;border-radius:4px}
+.ev .tx{flex:1;min-width:0}.ev .tx b{font-size:13px;display:block}.ev .tx small{font-size:11.5px;color:var(--soft)}
+.st{font-size:10.5px;font-weight:700;border-radius:999px;padding:3px 8px;white-space:nowrap}
+.fab{position:absolute;right:16px;bottom:16px;width:52px;height:52px;border-radius:16px;background:var(--acc);color:#fff;display:grid;place-items:center;font-size:26px;box-shadow:0 10px 20px -8px rgba(37,99,235,.7)}
+/* rotación */
+.lbl{font-size:10.5px;font-weight:700;color:var(--faint);text-transform:uppercase;letter-spacing:.05em;margin:10px 2px 5px}
+.fld{background:#F8FAFD;border:1px solid var(--line);border-radius:11px;padding:8px 10px;font-size:13px}
+.chips{display:flex;gap:5px;flex-wrap:wrap}
+.chips span{font-size:12px;font-weight:600;border:1.5px solid var(--line);border-radius:999px;padding:5px 10px;background:#fff}
+.chips span.on{background:var(--acc-bg);border-color:var(--acc);color:var(--acc-t)}
+.ord{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:13px}
+.ord:first-child{border-top:none}
+.ord .nn{width:22px;height:22px;border-radius:50%;background:var(--limp-bg);color:var(--limp);font-size:11px;font-weight:800;display:grid;place-items:center}
+.ord .h{margin-left:auto;color:var(--faint);font-size:15px;letter-spacing:-2px}
+.ord small{color:var(--soft);font-size:11px}
+.pre{display:flex;gap:6px;align-items:center;font-size:12px;padding:5px 0}
+.pre b{width:66px;font-size:12px}
+.btnp{display:block;text-align:center;background:var(--acc);color:#fff;border-radius:12px;padding:11px;font-weight:700;font-size:13.5px;margin-top:10px}
+/* mantenimiento */
+.mt{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.mt:first-child{border-top:none;padding-top:2px}
+.mt .ic{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-size:17px;flex-shrink:0;background:var(--mant-bg)}
+.mt .tx{flex:1;min-width:0}.mt b{font-size:13px;display:block}.mt small{font-size:11px;color:var(--soft);display:block}
+.mt .ok{font-size:11px;font-weight:700;color:var(--acc-t);border:1.5px solid var(--acc-bg);border-radius:9px;padding:5px 8px;white-space:nowrap}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:10px}
+.kp div{background:#fff;border-radius:14px;padding:9px;text-align:center;box-shadow:0 1px 2px rgba(15,27,45,.04),0 6px 18px rgba(15,27,45,.06)}
+.kp b{display:block;font-size:19px}.kp small{font-size:10.5px;color:var(--soft)}
+/* vista */
+.vtop{background:var(--top);color:#fff;padding:16px 16px 18px}
+.vtop small{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.8}
+.vtop h3{margin:4px 0 0;font-size:19px}
+.hero{border-radius:18px;padding:14px;color:#fff;background:linear-gradient(135deg,#0E7490,#0891B2);box-shadow:0 12px 24px -14px rgba(8,145,178,.8)}
+.hero small{font-size:11px;font-weight:700;opacity:.85;text-transform:uppercase;letter-spacing:.05em}
+.hero b{display:block;font-size:18px;margin:4px 0 2px}.hero p{margin:0;font-size:12.5px;opacity:.92}
+.chk{display:flex;gap:8px;align-items:center;font-size:12.5px;padding:6px 0;border-top:1px solid var(--line)}
+.chk:first-child{border-top:none}
+.chk i{width:18px;height:18px;border-radius:6px;border:1.5px solid #B7C1CF;flex-shrink:0;font-style:normal;font-size:11px;display:grid;place-items:center;color:#fff}
+.chk i.y{background:var(--limp);border-color:var(--limp)}
+.chk.done span{color:var(--faint);text-decoration:line-through}
+.notes{max-width:1500px;margin:0 auto;padding:16px 22px 44px;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.n{background:#fff;border-radius:16px;padding:15px 17px;font-size:13.5px;line-height:1.55}.n h3{margin:0 0 6px;font-size:14.5px}.n p{margin:0;color:#3B4A5E}
+
+:root{--pin:#DB2777;--pin-bg:#FCE7F3;--rep:#EA580C;--rep-bg:#FFEDD5;--jar:#16A34A;--jar-bg:#DCFCE7}
+.frm .row2{display:flex;gap:8px}.frm .row2>div{flex:1}
+.sel{display:flex;justify-content:space-between;align-items:center}
+.vol{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.av2{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:800;color:#fff;margin-right:-6px;border:2px solid #fff}
+.av2.e{background:#EEF2F7;border:2px dashed #B7C1CF;color:var(--faint)}
+.mat{display:flex;gap:8px;align-items:center;font-size:12.5px;padding:6px 0;border-top:1px solid var(--line)}
+.mat:first-child{border-top:none}
+.mat i{width:18px;height:18px;border-radius:6px;border:1.5px solid #B7C1CF;font-style:normal;font-size:11px;display:grid;place-items:center;color:#fff;flex-shrink:0}
+.mat i.y{background:var(--trab);border-color:var(--trab)}
+.dhero{border-radius:18px;padding:14px;color:#fff;background:linear-gradient(135deg,#BE185D,#DB2777);margin-bottom:10px}
+.dhero small{font-size:10.5px;font-weight:700;opacity:.85;text-transform:uppercase;letter-spacing:.05em}.dhero b{display:block;font-size:18px;margin:4px 0 3px}.dhero p{margin:0;font-size:12.5px;opacity:.92}
+.twob{display:flex;gap:8px;margin-top:10px}.twob span{flex:1;text-align:center;border-radius:12px;padding:10px;font-weight:700;font-size:13px}
+.twob .p{background:var(--acc);color:#fff}.twob .o{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.stp{display:flex;gap:6px;margin:2px 0 10px}.stp span{flex:1;text-align:center;font-size:10.5px;font-weight:700;border-radius:9px;padding:6px 0;background:#E8EDF6;color:var(--soft)}
+.stp span.on{background:var(--acc);color:#fff}
+
+.ps{background:var(--surface);border:2px solid var(--acc);border-radius:16px;padding:12px 14px;margin-bottom:10px}
+.ps h4{margin:0;font-size:14px}.ps small{font-size:11px;color:var(--soft)}
+.prow{display:flex;gap:8px;align-items:center;font-size:12.5px;padding:7px 0;border-top:1px solid var(--line)}
+.prow:first-of-type{border-top:none}.prow .pd{width:52px;font-size:10.5px;font-weight:800;color:var(--acc-t)}
+.prow .tt{flex:1}.prow .rl{font-size:10px;font-weight:700;border-radius:6px;padding:2px 6px}
+.new{background:#FEF3C7;border-radius:10px;margin:0 -6px;padding:7px 6px!important}
+.st.done{background:var(--ok-bg);color:var(--ok)}
+.shd{position:absolute;inset:0;background:rgba(10,20,35,.45)}
+.bsh{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:26px 26px 0 0;padding:10px 18px 20px}
+.bsh .gr{width:38px;height:5px;border-radius:5px;background:#D5DCE6;margin:0 auto 12px}
+.bsh h3{margin:0;font-size:18px}.bsh .sub{font-size:12.5px;color:var(--soft);margin:3px 0 12px}
+.box{background:#F8FAFD;border:1px solid var(--line);border-radius:14px;padding:4px 12px;margin-bottom:10px}
+.box div{display:flex;gap:9px;font-size:12.5px;padding:7px 0;border-top:1px solid var(--line)}.box div:first-child{border-top:none}
+.box span{width:18px;text-align:center}
+.who{display:flex;align-items:center;gap:10px;background:var(--acc-bg);border-radius:14px;padding:10px 12px;margin-bottom:10px;font-size:13px}
+.who .av2{margin:0;width:32px;height:32px;font-size:11px}
+.cm{border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:12.5px;color:var(--faint);margin-bottom:12px}
+.bb{display:block;text-align:center;border-radius:14px;padding:13px;font-weight:700;font-size:14px;margin-top:8px}
+.bb.p{background:var(--acc);color:#fff}.bb.o{box-shadow:inset 0 0 0 1.5px var(--line);color:var(--ink)}.bb.r{background:#FEE2E2;color:var(--bad)}
+.toast2{position:absolute;left:14px;right:14px;bottom:18px;background:#0F1B2D;color:#fff;border-radius:14px;padding:12px 14px;font-size:12.5px;display:flex;gap:10px;align-items:center}
+.toast2 b{color:#86EFAC}
+.notif{position:absolute;left:10px;right:10px;top:40px;background:rgba(255,255,255,.97);border-radius:18px;padding:11px 12px;box-shadow:0 10px 30px rgba(15,27,45,.25);display:flex;gap:10px;font-size:12px;z-index:5}
+.notif i{width:34px;height:34px;border-radius:9px;background:var(--acc);color:#fff;display:grid;place-items:center;font-style:normal;flex-shrink:0}
+.notif b{display:block;font-size:12.5px}
+</style></head><style>
+.sc{display:flex;flex-direction:column}
+.bn{margin-top:auto;display:flex;background:#fff;border-top:1px solid var(--line);padding:6px 0 10px}
+.bn span{flex:1;text-align:center;font-size:10.5px;font-weight:700;color:var(--faint);line-height:1.3}
+.bn span i{display:block;font-style:normal;font-size:17px}
+.bn span.on{color:var(--acc)}.bn span.on.sl{color:#0E7490}
+.bn span b{position:relative}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#F59E0B;margin-left:2px;vertical-align:6px}
+.hero2{background:linear-gradient(135deg,#0F1B2D,#1E3A8A);color:#fff;border-radius:18px;padding:14px 15px;margin-bottom:10px}
+.hero2 small{font-size:10px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#93C5FD}
+.hero2 b{display:block;font-size:19px;margin:4px 0 3px}.hero2 p{margin:0;font-size:12px;opacity:.85}
+.hero2 .ch{display:inline-block;margin-top:8px;background:rgba(255,255,255,.15);border-radius:999px;padding:3px 10px;font-size:11px;font-weight:700}
+.lnk2{display:flex;align-items:center;gap:10px;background:#ECFEFF;border:1px solid #A5F3FC;border-radius:14px;padding:10px 12px;margin-bottom:10px;font-size:12.5px;color:#155E75}
+.lnk2 b{display:block;font-size:13px;color:#0E7490}.lnk2 em{margin-left:auto;font-style:normal;font-weight:800;font-size:16px}
+.ttl{font-size:15px;font-weight:800;margin:4px 2px 8px}
+.mt2{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;font-size:12px}
+.mt2 .h{display:flex;justify-content:space-between;font-weight:800;font-size:12.5px;margin-bottom:4px}
+.mt2 .h span{color:var(--acc);font-size:11px}
+.mt2 div.r{display:flex;justify-content:space-between;padding:3px 0;color:var(--soft)}.mt2 div.r b{color:var(--ink)}
+.grpt{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;margin:12px 2px 4px}
+.grpt i{font-style:normal;width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-size:12px}
+.pr{display:flex;align-items:center;gap:10px;padding:8px 2px;border-top:1px solid var(--line);font-size:12.5px}
+.pr .d{width:46px;font-size:10.5px;font-weight:800;color:var(--soft)}.pr .t{flex:1}.pr .t small{display:block;font-size:10.5px;color:var(--soft)}
+.pr .c{width:26px;height:26px;border-radius:50%;background:#F1F5F9;display:grid;place-items:center;font-size:11px}
+.top2{background:linear-gradient(135deg,#155E75,#0891B2);color:#fff;padding:16px 16px 14px}
+.top2 small{font-size:10px;font-weight:800;letter-spacing:.08em;opacity:.8}.top2 h3{margin:3px 0 0;font-size:18px}
+.lzc{background:linear-gradient(135deg,#0E7490,#0891B2);color:#fff;border-radius:16px;padding:12px 14px;margin-bottom:10px}
+.lzc small{font-size:10px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;opacity:.8}.lzc b{display:block;font-size:16px;margin:2px 0}
+.lzc p{margin:0;font-size:12px;opacity:.9}
+.lzc label{display:flex;gap:8px;align-items:center;font-size:12.5px;padding:4px 0}.lzc label i{width:15px;height:15px;border-radius:4px;border:1.5px solid rgba(255,255,255,.8);display:inline-block}
+.lzc label i.on{background:#fff}.lzc label.ok span{text-decoration:line-through;opacity:.7}
+.lzc .tk{margin-top:8px;padding-top:6px;border-top:1px solid rgba(255,255,255,.25)}
+.wks{background:#fff;border:1px solid var(--line);border-radius:14px;padding:2px 12px;margin-bottom:10px}
+.wks div{display:flex;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:12.5px}.wks div:first-child{border-top:none}
+.wks span{width:58px;color:var(--soft);font-weight:700;font-size:11.5px}.wks b.me{color:#0E7490}
+.wks em{margin-left:auto;font-style:normal;font-size:10px;font-weight:800;color:#0E7490;background:#CFFAFE;border-radius:6px;padding:1px 6px}
+.ntf{position:absolute;left:10px;right:10px;top:10px;background:rgba(255,255,255,.98);border-radius:16px;padding:10px 12px;box-shadow:0 10px 30px rgba(15,27,45,.3);display:flex;gap:10px;font-size:12px;z-index:5}
+.ntf i{width:32px;height:32px;border-radius:9px;background:#0891B2;color:#fff;display:grid;place-items:center;font-style:normal;flex-shrink:0}.ntf b{display:block}
+</style><body><header class="pg"><h1>Vista: las reuniones por un lado, el Salón por otro</h1><p>Inicio queda para las reuniones y una pestaña nueva, "Salón", junta la limpieza y el mantenimiento.</p></header><div class="row"><div class="dev"><div class="ph"><div class="sc"><div class="vtop"><small>Salón del Reino</small><h3>San Agustín</h3></div><div class="in"><div class="hero2"><small>Hola, Martín · tu próxima asignación</small><b>Video y Zoom</b><p>Jueves 8 de octubre · 19:30 · Entre semana</p><span class="ch">En 6 días</span></div><div class="lnk2"><span style="font-size:20px">🧹</span><span><b>Esta semana limpia tu grupo</b>Jue 8 y dom 11 · y hay 1 trabajo con lugar</span><em>›</em></div><div class="ttl">Próximas reuniones</div><div class="mt2"><div class="h">Jue 8 · Entre semana<span>19:30</span></div><div class="r">Presidente<b>Carlos Vega</b></div><div class="r">Audio<b>Hugo Escalda</b></div><div class="r">Video<b>Martín Ruiz ✓</b></div></div><div class="mt2"><div class="h">Dom 11 · Fin de semana<span>10:00</span></div><div class="r">Discurso<b>Ramiro Quinteros</b></div><div class="r">Presidente<b>Martín Ruiz ✓</b></div></div></div><div class="bn"><span class="on in"><i>🏠</i><b>Inicio</b></span><span class=" ca"><i>🗓</i><b>Calendario</b></span><span class=" sl"><i>🧹</i><b>Salón<span class=dot></span></b></span><span class=" an"><i>📢</i><b>Anuncios</b></span></div></div></div><div class="cap"><b>1 · Inicio: solo las reuniones</b><span>"Tu próxima asignación" es siempre del programa, del equipo técnico o una salida. Del Salón queda <strong>una sola línea</strong> que lleva a la pestaña Salón.</span></div></div><div class="dev"><div class="ph"><div class="sc"><div class="vtop"><small>Salón del Reino</small><h3>San Agustín</h3></div><div class="in"><div class="ttl">Tus asignaciones</div><div class="grpt" style="color:#1D4ED8"><i style="background:#DBEAFE">🎤</i>Reuniones</div><div class="pr" style="border-top:none"><span class="d">JUE 8</span><span class="t">Video y Zoom<small>Entre semana · 19:30</small></span><span class="c">🗓</span></div><div class="pr"><span class="d">DOM 11</span><span class="t">Presidente<small>Fin de semana · 10:00</small></span><span class="c">🗓</span></div><div class="pr"><span class="d">JUE 22</span><span class="t">Estudio bíblico<small>Entre semana · 19:30</small></span><span class="c">🗓</span></div><div class="grpt" style="color:#B45309"><i style="background:#FEF3C7">🗺</i>Salidas al servicio</div><div class="pr" style="border-top:none"><span class="d">VIE 9</span><span class="t">Conducir la salida<small>Casa de la familia Gómez · 9:30</small></span><span class="c">🗓</span></div><div class="grpt" style="color:#0E7490"><i style="background:#CFFAFE">🧹</i>Salón del Reino</div><div class="pr" style="border-top:none"><span class="d">JUE 8</span><span class="t">Limpieza · tu grupo<small>Después de la reunión</small></span><span class="c">🗓</span></div><div class="pr"><span class="d">SÁB 10</span><span class="t">Pintura de la entrada<small>Voluntario · 9:00</small></span><span class="c">🗓</span></div></div><div class="bn"><span class="on in"><i>🏠</i><b>Inicio</b></span><span class=" ca"><i>🗓</i><b>Calendario</b></span><span class=" sl"><i>🧹</i><b>Salón<span class=dot></span></b></span><span class=" an"><i>📢</i><b>Anuncios</b></span></div></div></div><div class="cap"><b>2 · Tus asignaciones, separadas</b><span>Con títulos y colores: <strong>Reuniones</strong>, <strong>Salidas al servicio</strong> y <strong>Salón del Reino</strong>. La limpieza y los trabajos nunca se mezclan con las partes de la reunión.</span></div></div><div class="dev"><div class="ph"><div class="sc"><div class="top2"><small>SALÓN DEL REINO · SAN AGUSTÍN</small><h3>Limpieza y mantenimiento</h3></div><div class="in"><div class="lzc"><small>Esta semana · tu grupo</small><b>Le toca al Grupo 1</b><p>Jueves 8 y domingo 11, después de la reunión</p><div class="tk"><label class="ok"><i class="on"></i><span>Barrer y trapear el salón</span></label><label><i></i><span>Baños: limpiar y reponer</span></label><label><i></i><span>Vaciar los cestos</span></label></div></div><div class="ttl">Trabajos en el Salón</div><div class="card" style="padding-top:8px;padding-bottom:6px"><div class="ev"><div class="dt"><small>Sáb</small><b>10</b></div><span class="bar" style="background:var(--pin)"></span><div class="tx"><b>Pintura de la entrada</b><small>9:00 · Gómez y Díaz · falta 1<br>Van: Pérez, López</small></div><span class="st" style="background:var(--acc);color:#fff">Me sumo</span></div><div class="ev"><div class="dt"><small>Sáb</small><b>17</b></div><span class="bar" style="background:var(--prof)"></span><div class="tx"><b>Limpieza profunda</b><small>9:00 · Martínez y López · completo</small></div><span class="st" style="background:var(--bg);color:var(--soft)">Completo</span></div></div><div class="ttl">Próximas limpiezas</div><div class="wks"><div><span>Esta sem.</span><b class="me">Grupo 1 (tu grupo)</b><em>Vos</em></div><div><span>12/10</span><b>Grupo 2</b></div><div><span>19/10</span><b>Paraná Sur</b></div><div><span>26/10</span><b>Grupo 3</b></div></div></div><div class="bn"><span class=" in"><i>🏠</i><b>Inicio</b></span><span class=" ca"><i>🗓</i><b>Calendario</b></span><span class="on sl"><i>🧹</i><b>Salón</b></span><span class=" an"><i>📢</i><b>Anuncios</b></span></div></div></div><div class="cap"><b>3 · Pestaña Salón</b><span>Todo lo del Salón en un lugar, con su propio color: a quién le toca limpiar (con las tareas), los trabajos con "Me sumo" y las próximas limpiezas.</span></div></div><div class="dev"><div class="ph"><div class="sc"><div class="ntf"><i>🧹</i><div><b>Mañana limpia tu grupo</b>Jueves 8, después de la reunión · tocá para ver las tareas</div></div><div class="top2" style="padding-top:70px"><small>SALÓN DEL REINO · SAN AGUSTÍN</small><h3>Limpieza y mantenimiento</h3></div><div class="in"><div class="lzc"><small>Mañana · tu grupo</small><b>Le toca al Grupo 1</b><p>Jueves 8, después de la reunión</p><div class="tk"><label><i></i><span>Barrer y trapear el salón</span></label><label><i></i><span>Baños: limpiar y reponer</span></label><label><i></i><span>Vaciar los cestos</span></label><label><i></i><span>Limpiar la plataforma</span></label></div></div><div class="ttl">Trabajos en el Salón</div><div class="card" style="padding-top:8px;padding-bottom:6px"><div class="ev"><div class="dt"><small>Sáb</small><b>10</b></div><span class="bar" style="background:var(--pin)"></span><div class="tx"><b>Pintura de la entrada</b><small>9:00 · Gómez y Díaz · completo<br>Van: Pérez, López, Ruiz</small></div><span class="st done">✓ Anotado</span></div></div></div><div class="bn"><span class=" in"><i>🏠</i><b>Inicio</b></span><span class=" ca"><i>🗓</i><b>Calendario</b></span><span class="on sl"><i>🧹</i><b>Salón</b></span><span class=" an"><i>📢</i><b>Anuncios</b></span></div></div></div><div class="cap"><b>4 · Los avisos del Salón</b><span>El recordatorio de limpieza o de un trabajo abre directo la pestaña Salón. El puntito naranja en "Salón" avisa cuando a tu grupo le toca esa semana.</span></div></div></div><section class="notes">
+<div class="n"><h3>🎯 Una idea por pestaña</h3><p>Inicio y Calendario: las reuniones. Salón: limpieza y mantenimiento. Anuncios: los anuncios. Territorios sigue donde está.</p></div>
+<div class="n"><h3>🎨 Colores distintos</h3><p>Azul para las reuniones, ámbar para las salidas y verde agua para el Salón, en las pestañas, los títulos y los avisos.</p></div>
+<div class="n"><h3>🧭 Nada se pierde</h3><p>Lo que hoy está en "En el Salón" de Inicio pasa tal cual a la pestaña nueva. En el Calendario siguen solo las reuniones.</p></div>
+<div class="n"><h3>💻 En la computadora</h3><p>La pestaña Salón aprovecha el ancho: limpieza a la izquierda y trabajos a la derecha.</p></div>
+</section></body></html>
