@@ -38,11 +38,12 @@ function installMock(store, email) {
       }
     };
   }
+  const db = { collection: (n) => colRef(n) };
   window.firebase = {
-    firestore: Object.assign(() => fbDb, { FieldPath: function (...s) { this.s = s; }, FieldValue: { delete: () => ({ __del: true }), arrayUnion: (x) => x } }),
+    firestore: Object.assign(() => db, { FieldPath: function (...s) { this.s = s; }, FieldValue: { delete: () => ({ __del: true }), arrayUnion: (x) => x } }),
     storage: () => ({ ref: (p) => ({ put: async () => { store.uploads.push(p); }, getDownloadURL: async () => 'https://example.com/' + p, delete: async () => {} }) })
   };
-  fbDb = { collection: (n) => colRef(n) };
+  fbDb = db;
   currentUser = { email, getIdToken: async () => 't' };
 }
 

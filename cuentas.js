@@ -31,7 +31,8 @@
   const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
   const DIAS3 = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
   const PDF_LIB_URL = 'https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js';
-  const S24_URL = 'cuentas/S-24-S.pdf';
+  // El S-24 está al lado de este archivo (cuentas/S-24-S.pdf): sirve igual desde la app de asignaciones y desde la app de Cuentas.
+  const S24_URL = (() => { try { return new URL('cuentas/S-24-S.pdf', document.currentScript.src).toString(); } catch (e) { return 'cuentas/S-24-S.pdf'; } })();
 
   const css = `
   #cuentasRoot { padding-bottom: 24px; }
@@ -107,17 +108,26 @@
   const congRef = () => fbDb.collection('congregations').doc(accessCode);
   const miEmail = () => (currentUser && currentUser.email) || '';
   const pubs = () => ((data && data.publishers) || []).filter(p => p.status !== 'inactivo').slice().sort((a, b) => String(a.name).localeCompare(String(b.name), 'es'));
-  const pubName = (id) => { const p = ((data && data.publishers) || []).find(x => x.id === id); return p ? p.name : ''; };
   const miPub = () => (typeof accPubOf === 'function' && miEmail() ? accPubOf(miEmail()) : null);
+  // Los nombres se escriben a mano: para comparar, sin mayúsculas, tildes ni espacios de más.
+  const normNombre = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim();
+  const pubDeNombre = (n) => { const k = normNombre(n); return k ? pubs().find(p => normNombre(p.name) === k) || null : null; };
+  const nombreHTML = (id, val) => `<input class="ct-sel" id="${id}" type="text" maxlength="60" autocomplete="name" autocapitalize="words" enterkeyhint="done" placeholder="Nombre y apellido" value="${esc(val || '')}">`;
 
   /* ---------- Permisos ---------- */
   // edit: carga, verifica y anula · ver: mira y baja el PDF.
+  // Ya salió del celular (compartido o descargado): desde ahí solo lo anula el coordinador o el secretario.
+  const yaCompartido = (r) => !!(r && (r.compartido || (r.log || []).some(l => l.que === 'compartido' || l.que === 'descargado')));
+  const puedeAnular = (r) => { const a = access(); return !!r && r.estado !== 'anulado' && ((a.edit && !yaCompartido(r)) || a.jefe); };
+  const puedeCorregir = (r) => puedeAnular(r) && access().edit;
   function access() {
     if (!currentUser) return { edit: true, ver: true };
     const s = (data && data.settings) || {}, e = miEmail();
     const edit = currentUserRole === 'super' || (s.editorEmails || []).includes(e) || (s.cuentasAdminEmails || []).includes(e);
-    const ver = edit || (s.cuentasVerEmails || []).includes(e);
-    return { edit, ver };
+    // Coordinador o secretario: los únicos que anulan (o corrigen) un comprobante que ya se compartió.
+    const jefe = (s.cuentasJefesEmails || []).includes(e);
+    const ver = edit || jefe || (s.cuentasVerEmails || []).includes(e);
+    return { edit, ver, jefe };
   }
   window.cuentasAccess = access;
 
@@ -197,11 +207,12 @@
       const sub = r.estado === 'anulado' ? 'Anulado: ' + esc((r.anulado && r.anulado.motivo) || '') : esc(resumenLineas(r));
       return `<button type="button" class="ct-it${r.estado === 'anulado' ? ' anul' : ''}" data-ct="${esc(r.id)}"><span><b>${esc(diaCorto(r.fecha))} · ${esc(T.label)}</b><small>${sub}</small></span><span class="r"><b>${fmt0(r.total)}</b>${chip}</span></button>`;
     }).join('');
-    root.innerHTML = `<div class="ct-hero"><h2>Cuentas</h2><div class="ct-month"><button type="button" class="btn" data-ctm="-1" aria-label="Mes anterior">‹</button><b>${MESES[m - 1].replace(/^./, c => c.toUpperCase())} ${y}</b><button type="button" class="btn" data-ctm="1" aria-label="Mes siguiente">›</button></div></div>
+    root.innerHTML = `<div class="ct-hero">${window.CUENTAS_APP ? '<span></span>' : '<h2>Cuentas</h2>'}<div class="ct-month"><button type="button" class="btn" data-ctm="-1" aria-label="Mes anterior">‹</button><b>${MESES[m - 1].replace(/^./, c => c.toUpperCase())} ${y}</b><button type="button" class="btn" data-ctm="1" aria-label="Mes siguiente">›</button></div></div>
       <div class="ct-tot"><div><small>Donaciones</small><b>${fmt0(don)}</b></div><div><small>Pagos y adelantos</small><b>${fmt0(pag)}</b></div></div>
       ${a.edit ? '<div class="ct-acts"><button type="button" class="btn btn-primary" id="ctNuevaDon">+ Donaciones de las cajas</button><button type="button" class="btn" id="ctNuevoMov">+ Pago u otro movimiento</button></div>' : ''}
       ${pend ? `<p class="ct-note" style="margin:0 2px 10px;">⏳ ${pend === 1 ? 'Hay 1 registro' : `Hay ${pend} registros`} esperando la firma de otro hermano.</p>` : ''}
       ${K.error ? '<p class="ct-empty">No se pudieron cargar los registros. Revisá tu conexión; si sigue, falta publicar las reglas nuevas del servidor.</p>' : !K.loaded ? '<p class="ct-empty">Cargando…</p>' : `<div class="ct-list">${items || '<p class="ct-empty">No hay registros en este mes.</p>'}</div>`}
+      ${!window.CUENTAS_APP && accessCode ? `<p class="ct-note">📲 Cuentas también está como app aparte, con su propio ícono: <a href="cuentas/?codigo=${encodeURIComponent(accessCode)}" target="_blank" rel="noopener">abrir la app de Cuentas</a> y "Agregar a la pantalla principal".</p>` : ''}
       <p class="ct-note">${a.edit ? 'Cada registro lo firman dos hermanos: el que lo rellena y otro que lo verifica. Una vez verificado no se edita; si hubo un error se anula con un motivo.' : 'Podés ver los registros y bajar el S-24 de cada uno. Los cargan los hermanos de Cuentas.'}</p>`;
   }
   document.addEventListener('click', (e) => {
@@ -224,7 +235,6 @@
     ov.addEventListener('click', (e) => { if (e.target === ov) ov.remove(); });
     return ov;
   }
-  const optsPubs = (sel, sinId) => '<option value="">— Elegí el hermano —</option>' + pubs().filter(p => p.id !== sinId).map(p => `<option value="${esc(p.id)}"${p.id === sel ? ' selected' : ''}>${esc(p.name)}</option>`).join('');
 
   // Lugar para firmar con el dedo (o el mouse). Devuelve { vacio(), png(), borrar() }.
   function padFirma(box) {
@@ -235,7 +245,9 @@
     g.lineWidth = 3.2; g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = '#1E3A8A';
     let dib = false, vacio = true, last = null;
     const pos = (ev) => { const r = cv.getBoundingClientRect(); return [(ev.clientX - r.left) * W / r.width, (ev.clientY - r.top) * H / r.height]; };
-    cv.addEventListener('pointerdown', (ev) => { ev.preventDefault(); dib = true; last = pos(ev); try { cv.setPointerCapture(ev.pointerId); } catch (e) { /* nada */ } g.beginPath(); g.arc(last[0], last[1], 1.4, 0, Math.PI * 2); g.fillStyle = '#1E3A8A'; g.fill(); vacio = false; });
+    // Al tocar para firmar se suelta el campo de texto: así no se abre (o se cierra) el teclado.
+    cv.addEventListener('touchstart', () => { const a = document.activeElement; if (a && a !== document.body && a.blur) a.blur(); }, { passive: true });
+    cv.addEventListener('pointerdown', (ev) => { const a = document.activeElement; if (a && a !== document.body && a.blur) a.blur(); ev.preventDefault(); dib = true; last = pos(ev); try { cv.setPointerCapture(ev.pointerId); } catch (e) { /* nada */ } g.beginPath(); g.arc(last[0], last[1], 1.4, 0, Math.PI * 2); g.fillStyle = '#1E3A8A'; g.fill(); vacio = false; });
     cv.addEventListener('pointermove', (ev) => { if (!dib) return; ev.preventDefault(); const p = pos(ev); g.beginPath(); g.moveTo(last[0], last[1]); g.lineTo(p[0], p[1]); g.stroke(); last = p; vacio = false; });
     const fin = () => { dib = false; };
     cv.addEventListener('pointerup', fin); cv.addEventListener('pointercancel', fin); cv.addEventListener('pointerleave', fin);
@@ -244,19 +256,21 @@
   }
   const padHTML = '<div class="ct-pad"><canvas></canvas><span>Firmá con el dedo</span><button type="button">Borrar</button></div>';
 
-  function openNuevo(tipo0) {
+  function openNuevo(tipo0, base) {
     if (!access().edit) return;
-    let tipo = tipo0 || 'donacion';
-    const mp = miPub();
-    const ov = abrirModal(`<h3>Registro de transacción</h3>
+    if (base && !puedeCorregir(base)) return;
+    let tipo = (base && base.tipo) || tipo0 || 'donacion';
+    const vm = (n) => (n ? String(n).replace('.', ',') : '');
+    const ov = abrirModal(`<h3>${base ? 'Corregir el registro' : 'Registro de transacción'}</h3>
+      ${base ? `<p class="modal-sub">Arreglá lo que esté mal. Se guarda como un registro nuevo, que vuelven a firmar los dos hermanos; el anterior queda anulado como "Corregido" (no se borra).</p>` : ''}
       <div class="ct-tipos">${Object.keys(TIPOS).map(k => `<button type="button" data-ctt="${k}">${TIPOS[k].label}</button>`).join('')}</div>
-      <div class="field"><label for="ctFecha">Fecha</label><input type="date" id="ctFecha" value="${hoy()}"></div>
-      <div class="ct-amt"><span>Donaciones (Obra mundial)</span><input id="ctOm" inputmode="decimal" placeholder="0,00"></div>
-      <div class="ct-amt"><span>Donaciones (Gastos de la congregación)</span><input id="ctGc" inputmode="decimal" placeholder="0,00"></div>
-      ${[0, 1, 2].map(i => `<div class="ct-amt"><input class="ct-conc" id="ctC${i}" maxlength="60" placeholder="${i === 0 ? 'Concepto (ej.: factura de luz)' : 'Otro concepto (opcional)'}"><input id="ctM${i}" inputmode="decimal" placeholder="0,00"></div>`).join('')}
+      <div class="field"><label for="ctFecha">Fecha</label><input type="date" id="ctFecha" value="${esc((base && base.fecha) || hoy())}"></div>
+      <div class="ct-amt"><span>Donaciones (Obra mundial)</span><input id="ctOm" inputmode="decimal" placeholder="0,00" value="${base ? vm(base.om) : ''}"></div>
+      <div class="ct-amt"><span>Donaciones (Gastos de la congregación)</span><input id="ctGc" inputmode="decimal" placeholder="0,00" value="${base ? vm(base.gc) : ''}"></div>
+      ${[0, 1, 2].map(i => `<div class="ct-amt"><input class="ct-conc" id="ctC${i}" maxlength="60" placeholder="${i === 0 ? 'Concepto (ej.: factura de luz)' : 'Otro concepto (opcional)'}" value="${esc(((base && base.otros) || [])[i] ? base.otros[i].c : '')}"><input id="ctM${i}" inputmode="decimal" placeholder="0,00" value="${((base && base.otros) || [])[i] ? vm(base.otros[i].m) : ''}"></div>`).join('')}
       <div class="ct-amt ct-total"><span>TOTAL</span><b id="ctTotal">${fmt(0)}</b></div>
       <span class="fl">Rellenado por</span>
-      <select class="ct-sel" id="ctPor">${optsPubs(mp ? mp.id : '')}</select>
+      ${nombreHTML('ctPor', '')}
       ${padHTML}
       <p class="ct-err" id="ctErr"></p>
       <div class="ct-foot"><button type="button" class="btn" id="ctCancel">Cancelar</button><button type="button" class="btn btn-primary" id="ctSave">Guardar y pedir verificación</button></div>`);
@@ -264,6 +278,7 @@
     const pad = padFirma(ov.querySelector('.ct-pad'));
     const pintarTipo = () => ov.querySelectorAll('[data-ctt]').forEach(b => b.classList.toggle('on', b.dataset.ctt === tipo));
     pintarTipo();
+    if (base) setTimeout(() => recalc(), 0);
     const leer = () => {
       const om = parseMonto(q('ctOm').value), gc = parseMonto(q('ctGc').value);
       const otros = [0, 1, 2].map(i => ({ c: q('ctC' + i).value.trim(), m: parseMonto(q('ctM' + i).value) }));
@@ -281,24 +296,33 @@
     const err = (m) => { q('ctErr').textContent = m; q('ctErr').style.display = 'block'; };
     q('ctSave').addEventListener('click', async () => {
       const v = leer();
-      const fecha = q('ctFecha').value, por = q('ctPor').value;
+      const fecha = q('ctFecha').value, nombre = q('ctPor').value.replace(/\s+/g, ' ').trim();
       if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha)) return err('Elegí la fecha.');
       if (v.malos) return err('Hay un monto que no se entiende. Escribilo así: 85000 o 85.000,50');
       if (!(v.total > 0)) return err('Cargá al menos un monto.');
       if (v.otros.some(o => o.m && !o.c)) return err('Escribí el concepto de cada monto de "Otro concepto".');
-      if (!por) return err('Elegí quién lo rellenó.');
+      if (nombre.length < 3) return err('Escribí el nombre y apellido de quien lo rellena.');
       if (pad.vacio()) return err('Falta la firma de quien lo rellenó.');
-      const nombre = pubName(por);
+      const pd = pubDeNombre(nombre);
       const id = nuevoId();
       const reg = { tipo, fecha, om: v.om, gc: v.gc, otros: v.otros, total: v.total, estado: 'pendiente', creadoPor: miEmail(), creadoAt: new Date().toISOString(),
-        rellenado: { pubId: por, nombre, firma: pad.png(), at: new Date().toISOString() }, log: [logItem('rellenado', nombre)] };
+        rellenado: { nombre, pubId: pd ? pd.id : '', firma: pad.png(), at: new Date().toISOString() }, log: [logItem('rellenado', nombre)] };
+      if (base) reg.corrige = base.id;
       q('ctSave').disabled = true;
       try {
         await docRef(id).set(reg);
         K.lista[id] = Object.assign({ id }, reg);
+        if (base) {
+          // El anterior queda anulado como "Corregido", apuntando al nuevo.
+          const mp = miPub(), por = (mp && mp.name) || miEmail();
+          const anulado = { motivo: 'Corregido: lo reemplaza el registro del ' + fechaCorta(fecha), por, email: miEmail(), at: new Date().toISOString() };
+          const log = (base.log || []).concat([logItem('corregido', por)]);
+          try { await docRef(base.id).update({ estado: 'anulado', anulado, reemplazadoPor: id, log }); Object.assign(base, { estado: 'anulado', anulado, reemplazadoPor: id, log }); }
+          catch (e) { showToast('Ojo: el registro nuevo se guardó, pero el anterior no se pudo anular. Anulalo a mano.'); }
+        }
         K.month = fecha.slice(0, 7);
         ov.remove(); render();
-        showToast('Guardado: falta que otro hermano lo verifique');
+        showToast(base ? 'Corregido: falta que otro hermano verifique el nuevo' : 'Guardado: falta que otro hermano lo verifique');
         openDetalle(id);
       } catch (e) { q('ctSave').disabled = false; err('No se pudo guardar (' + ((e && e.code) || 'error') + '). Revisá tu conexión.'); }
     });
@@ -312,16 +336,24 @@
     const filas = [['Obra mundial', r.om], ['Gastos de la congregación', r.gc]].filter(x => x[1]).map(([l, v]) => `<div><span>${l}</span><b>${fmt(v)}</b></div>`).join('')
       + (r.otros || []).map(o => `<div><span>${esc(o.c || 'Otro')}</span><b>${fmt(o.m)}</b></div>`).join('');
     const firma = (f, rol) => `<div><small>${rol}</small>${f ? `<img class="ct-firma" src="${esc(f.firma)}" alt="Firma de ${esc(f.nombre)}"><b>${esc(f.nombre)}</b>` : '<span class="ct-chip warn">Falta</span>'}</div>`;
-    const QUE = { rellenado: '✍ Rellenado', verificado: '✓ Verificado', compartido: '📤 Compartido', descargado: '⬇ Descargado', anulado: '✕ Anulado' };
+    const QUE = { rellenado: '✍ Rellenado', verificado: '✓ Verificado', compartido: '📤 Compartido', descargado: '⬇ Descargado', anulado: '✕ Anulado', corregido: '✎ Corregido' };
+    const sh = yaCompartido(r), anula = puedeAnular(r), corrige = puedeCorregir(r);
+    const aviso = r.estado === 'anulado' ? (r.reemplazadoPor && K.lista[r.reemplazadoPor] ? '<button type="button" class="btn" id="ctVerNuevo" style="width:100%;margin-bottom:10px;">Ver el registro corregido →</button>' : '')
+      : r.corrige ? '<p class="hint" style="font-size:12px;margin:0 0 8px;">✎ Corrige un registro anterior (quedó anulado).</p>' : '';
+    const nota = r.estado !== 'anulado' && sh && a.edit && !a.jefe ? '<p class="hint" style="font-size:12px;line-height:1.45;margin:0 0 8px;">🔒 Ya se compartió: si hay un error, solo el coordinador o el secretario lo pueden anular o corregir.</p>'
+      : r.estado !== 'anulado' && !sh && a.edit ? '<p class="hint" style="font-size:12px;line-height:1.45;margin:0 0 8px;">¿Hay un error? Mientras no se comparta, se puede corregir. Después, solo el coordinador o el secretario.</p>' : '';
     const hist = (r.log || []).map(l => `<div><span>${QUE[l.que] || esc(l.que)}</span><b>${esc(l.quien || l.email || '')} · ${esc(ahoraTxt(l.at))}</b></div>`).join('');
     const ov = abrirModal(`<h3>${T.label} · ${esc(fechaCorta(r.fecha))}</h3>
       <p class="modal-sub">${r.estado === 'verificado' ? '✓ Verificado' : r.estado === 'anulado' ? 'Anulado' : '⏳ Falta que otro hermano lo verifique'}</p>
       ${r.estado === 'anulado' ? `<div class="ct-anul"><b>Anulado:</b> ${esc((r.anulado && r.anulado.motivo) || '')}${r.anulado && r.anulado.por ? ' — ' + esc(r.anulado.por) : ''}</div>` : ''}
       <div class="ct-sum">${filas}<div class="t"><span>Total</span><b>${fmt(r.total)}</b></div></div>
       <div class="ct-firmas">${firma(r.rellenado, 'Rellenado por')}${firma(r.verificado, 'Verificado por')}</div>
+      ${aviso}
       ${hist ? `<div class="ct-hist">${hist}</div>` : ''}
+      ${nota}
       <div class="ct-foot">
-        ${a.edit && r.estado !== 'anulado' ? '<button type="button" class="btn" id="ctAnular" style="margin-right:auto;color:var(--danger);">Anular…</button>' : ''}
+        ${anula ? '<button type="button" class="btn" id="ctAnular" style="color:var(--danger);">Anular…</button>' : ''}
+        ${corrige ? '<button type="button" class="btn" id="ctCorregir" style="margin-right:auto;">✎ Corregir</button>' : anula ? '<span style="margin-right:auto"></span>' : ''}
         <button type="button" class="btn" id="ctPdf">⬇ PDF</button>
         <button type="button" class="btn${r.estado === 'pendiente' && a.edit ? '' : ' btn-primary'}" id="ctShare">📤 Compartir</button>
         ${a.edit && r.estado === 'pendiente' ? '<button type="button" class="btn btn-primary" id="ctVerif">Verificar y firmar</button>' : ''}
@@ -331,6 +363,8 @@
     q('ctClose').addEventListener('click', () => ov.remove());
     if (q('ctVerif')) q('ctVerif').addEventListener('click', () => { ov.remove(); openVerificar(id); });
     if (q('ctAnular')) q('ctAnular').addEventListener('click', () => { ov.remove(); openAnular(id); });
+    if (q('ctCorregir')) q('ctCorregir').addEventListener('click', () => { ov.remove(); openNuevo(null, r); });
+    if (q('ctVerNuevo')) q('ctVerNuevo').addEventListener('click', () => { ov.remove(); openDetalle(r.reemplazadoPor); });
     q('ctPdf').addEventListener('click', () => entregarPdf(id, false));
     q('ctShare').addEventListener('click', () => entregarPdf(id, true));
   }
@@ -338,14 +372,13 @@
   function openVerificar(id) {
     const r = K.lista[id];
     if (!r || r.estado !== 'pendiente' || !access().edit) return;
-    const mp = miPub();
     const filas = [['Obra mundial', r.om], ['Gastos de la congregación', r.gc]].filter(x => x[1]).map(([l, v]) => `<div><span>${l}</span><b>${fmt(v)}</b></div>`).join('')
       + (r.otros || []).map(o => `<div><span>${esc(o.c || 'Otro')}</span><b>${fmt(o.m)}</b></div>`).join('');
     const ov = abrirModal(`<h3>Verificar · ${esc((TIPOS[r.tipo] || TIPOS.donacion).label)} del ${esc(fechaCorta(r.fecha).slice(0, 5))}</h3>
       <p class="modal-sub">${r.tipo === 'donacion' ? 'Contá el efectivo y confirmá que coincide.' : 'Revisá el comprobante y confirmá que coincide.'}</p>
       <div class="ct-sum">${filas}<div class="t"><span>Total</span><b>${fmt(r.total)}</b></div><div><span>Rellenado por</span><b>${esc(r.rellenado && r.rellenado.nombre)} ✍</b></div></div>
       <span class="fl">Verificado por</span>
-      <select class="ct-sel" id="ctVPor">${optsPubs(mp && mp.id !== (r.rellenado && r.rellenado.pubId) ? mp.id : '', r.rellenado && r.rellenado.pubId)}</select>
+      ${nombreHTML('ctVPor', '')}
       ${padHTML}
       <p class="hint" style="margin-top:8px;font-size:12px;line-height:1.45;">Tiene que ser otro hermano, no el que lo rellenó. Puede firmar en este celular o desde el suyo.</p>
       <p class="ct-err" id="ctErr"></p>
@@ -355,12 +388,12 @@
     q('ctCancel').addEventListener('click', () => ov.remove());
     const err = (m) => { q('ctErr').textContent = m; q('ctErr').style.display = 'block'; };
     q('ctOk').addEventListener('click', async () => {
-      const por = q('ctVPor').value;
-      if (!por) return err('Elegí quién lo verifica.');
-      if (por === (r.rellenado && r.rellenado.pubId)) return err('Lo tiene que verificar otro hermano.');
+      const nombre = q('ctVPor').value.replace(/\s+/g, ' ').trim();
+      if (nombre.length < 3) return err('Escribí el nombre y apellido de quien lo verifica.');
+      if (normNombre(nombre) === normNombre(r.rellenado && r.rellenado.nombre)) return err('Lo tiene que verificar otro hermano, no el que lo rellenó.');
       if (pad.vacio()) return err('Falta la firma de quien lo verifica.');
-      const nombre = pubName(por);
-      const verificado = { pubId: por, nombre, firma: pad.png(), at: new Date().toISOString() };
+      const pd = pubDeNombre(nombre);
+      const verificado = { nombre, pubId: pd ? pd.id : '', firma: pad.png(), at: new Date().toISOString() };
       const log = (r.log || []).concat([logItem('verificado', nombre)]);
       q('ctOk').disabled = true;
       try {
@@ -375,9 +408,9 @@
 
   function openAnular(id) {
     const r = K.lista[id];
-    if (!r || r.estado === 'anulado' || !access().edit) return;
+    if (!puedeAnular(r)) return;
     const ov = abrirModal(`<h3>Anular el registro</h3>
-      <p class="modal-sub">${esc((TIPOS[r.tipo] || TIPOS.donacion).label)} del ${esc(fechaCorta(r.fecha))} · ${fmt(r.total)}. Queda guardado como anulado (no se borra). Si hubo un error, después cargalo de nuevo.</p>
+      <p class="modal-sub">${esc((TIPOS[r.tipo] || TIPOS.donacion).label)} del ${esc(fechaCorta(r.fecha))} · ${fmt(r.total)}. Queda guardado como anulado (no se borra).${yaCompartido(r) ? ' Ya se había compartido: avisá a quienes lo recibieron.' : ''} Si hubo un error, mejor usá "Corregir".</p>
       <div class="field"><label for="ctMot">Motivo</label><input id="ctMot" maxlength="120" placeholder="Por ejemplo: monto mal cargado"></div>
       <p class="ct-err" id="ctErr"></p>
       <div class="ct-foot"><button type="button" class="btn" id="ctCancel">Cancelar</button><button type="button" class="btn btn-primary" id="ctOk" style="background:#B3261E;border-color:#B3261E;">Anular</button></div>`);
@@ -485,10 +518,11 @@
       if (compartir) showToast('Se descargó el PDF: mandalo por WhatsApp desde tus archivos');
     }
     // Queda en el historial (los que solo miran no escriben).
-    if (access().edit && fbDb && accessCode) {
+    // Desde acá queda "compartido": ya no se corrige ni se anula sin el coordinador o el secretario.
+    if ((access().edit || access().jefe) && fbDb && accessCode) {
       const mp = miPub();
       const log = (r.log || []).concat([logItem(compartido ? 'compartido' : 'descargado', (mp && mp.name) || miEmail())]);
-      try { await docRef(id).update({ log }); r.log = log; } catch (e) { /* no importa */ }
+      try { await docRef(id).update({ log, compartido: true }); r.log = log; r.compartido = true; } catch (e) { /* no importa */ }
     }
   }
   window.cuentasPdf = (id) => generarPdf(K.lista[id]);   // para las pruebas

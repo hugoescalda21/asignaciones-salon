@@ -470,13 +470,13 @@ exports.onCuentaCreated = onDocumentCreated({ document: 'congregations/{code}/cu
   const cong = (await db.collection('congregations').doc(code).get()).data() || {};
   const s = cong.settings || {};
   const gestores = [...(s.cuentasAdminEmails || []), ...(s.editorEmails || [])].map((e) => String(e).toLowerCase());
-  const yo = r.rellenado && r.rellenado.pubId;
-  const pubIds = (cong.publishers || []).filter((p) => p.email && gestores.includes(String(p.email).toLowerCase()) && p.id !== yo).map((p) => p.id);
+  const yo = String(r.creadoPor || '').toLowerCase();   // a quien lo cargó no se le avisa
+  const pubIds = (cong.publishers || []).filter((p) => p.email && gestores.includes(String(p.email).toLowerCase()) && String(p.email).toLowerCase() !== yo).map((p) => p.id);
   if (!pubIds.length) return null;
   const f = String(r.fecha || '');
   const monto = '$ ' + Number(r.total || 0).toLocaleString('es-AR', { maximumFractionDigits: 2 });
   const n = await sendToPubs(code, pubIds, { title: 'Cuentas: falta verificar un registro', body: `${TIPOS_CUENTA[r.tipo] || 'Registro'} del ${f.slice(8)}/${f.slice(5, 7)} · ${monto}${r.rellenado && r.rellenado.nombre ? ' · lo rellenó ' + r.rellenado.nombre : ''}` },
-    APP_BASE + 'asignaciones-salon.html#cuentas', 'aviso', `cuenta-${event.params.rid}`);
+    APP_BASE + 'cuentas/?codigo=' + encodeURIComponent(code), 'aviso', `cuenta-${event.params.rid}`);   // abre la app de Cuentas
   console.log('[cuentas] registro para verificar', event.params.rid, '· celulares:', n);
   return null;
 });

@@ -6,6 +6,17 @@ actualización, revisá primero qué se agregó en la versión más reciente.
 
 ---
 
+## Cuentas: app aparte, nombres escritos, corregir y anular — 20 dic 2026 (caché asignaciones-salon-v71, app Cuentas cuentas-v1)
+
+- **App de Cuentas aparte**, con su propio ícono (`cuentas/`): se instala desde Ajustes → Compartir la app → "🧾 Para Cuentas". Entra con la misma cuenta y el mismo código (si no lo tiene guardado, lo pide) y muestra solo Cuentas. Entran el Super Admin, el área Cuentas, los que tienen "Ver Cuentas" y el coordinador o secretario; a los demás les dice "No tenés acceso a Cuentas". La notificación de "falta verificar" abre esta app.
+- **Nombres escritos a mano**: el que rellena y el que verifica escriben su nombre y apellido (ya no se elige de una lista). El que verifica no puede tener el mismo nombre que el que rellenó (sin importar mayúsculas ni tildes); el servidor también lo controla.
+- **Al tocar el panel de firma se cierra el teclado.**
+- **Compartido = cerrado**: al compartir o bajar el PDF, el registro queda marcado `compartido`. Desde ahí **solo el coordinador o el secretario** lo pueden anular (o corregir). Se marcan en Ajustes → Acceso con el interruptor "🛡 Coordinador o secretario" (`settings.cuentasJefesEmails`); lo puede tener cualquiera, también un anciano que solo mira Cuentas.
+- **Corregir** (mientras no se compartió): abre el formulario con los datos cargados; se guarda como un registro nuevo que vuelven a firmar los dos, y el anterior queda anulado como "Corregido" (`reemplazadoPor` / `corrige`), con un botón para ir del uno al otro. Nada se borra.
+- Reglas: lectura y anulación para `cuentasJefesEmails`; anular un compartido solo ellos; `compartido` no se desmarca; nombres obligatorios.
+- Pruebas: `tests/editor/38-cuentas.test.js` (50), nueva `39-app-cuentas.test.js` (18) y reglas 9b ampliadas.
+- Hay que publicar reglas y funciones (lo hace `publicar.bat`).
+
 ## Cuentas: registros de transacción (S-24) — 20 dic 2026 (caché asignaciones-salon-v70)
 
 - Pestaña nueva **Cuentas** para cargar las **donaciones de las cajas de contribución**, los **pagos**, los **depósitos en la caja de efectivo** y los **adelantos de efectivo**: fecha, Obra mundial, Gastos de la congregación y hasta 3 conceptos más; el total se calcula solo.

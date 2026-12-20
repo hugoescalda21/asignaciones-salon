@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Cuentas — Salón del Reino</title>
+<meta name="theme-color" content="#212C34">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cuentas">
+<link rel="manifest" href="manifest-cuentas.json">
+<link rel="icon" href="icon-192-cuentas.png">
+<link rel="apple-touch-icon" href="icon-192-cuentas.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
+<style>
+  /* App de Cuentas: la misma pestaña de la app de asignaciones, sola, con su propio ícono. */
+  body { padding-bottom: env(safe-area-inset-bottom); }
+  .cx-top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: calc(10px + env(safe-area-inset-top)) 16px 10px; background: var(--surface); border-bottom: 1px solid var(--line); }
+  .cx-top .t { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .cx-top img { width: 30px; height: 30px; border-radius: 8px; }
+  .cx-top b { font-family: 'Fraunces', serif; font-size: 18px; font-weight: 500; display: block; }
+  .cx-top small { display: block; font-size: 11.5px; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cx-top button { border: 1px solid var(--line); background: none; color: var(--ink-soft); font: inherit; font-size: 12px; border-radius: 99px; padding: 5px 10px; cursor: pointer; flex-shrink: 0; }
+  .cx-main { max-width: 640px; margin: 0 auto; padding: 14px 14px 40px; }
+  .cx-card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 22px 18px; max-width: 420px; margin: 24px auto; text-align: center; }
+  .cx-card h2 { font-family: 'Fraunces', serif; font-size: 21px; font-weight: 500; margin: 10px 0 6px; }
+  .cx-card p { color: var(--ink-soft); font-size: 13.5px; line-height: 1.5; margin: 0 0 14px; }
+  .cx-card img { width: 64px; height: 64px; border-radius: 16px; }
+  .cx-card input { width: 100%; border: 1px solid var(--line); border-radius: var(--radius-s); padding: 10px; font: inherit; font-size: 14px; margin-bottom: 8px; background: var(--bg); color: var(--ink); text-align: center; }
+  .cx-card .btn { width: 100%; justify-content: center; margin-top: 6px; }
+  .cx-sep { font-size: 12px; color: var(--ink-faint); margin: 12px 0 6px; }
+  .cx-err { color: var(--danger); font-size: 12.5px; min-height: 16px; margin-top: 6px; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<header class="cx-top">
+  <div class="t"><img src="icon-192-cuentas.png" alt=""><div><b>Cuentas</b><small id="cxCong">Salón del Reino</small></div></div>
+  <button type="button" id="cxSalir" class="hidden">Salir</button>
+</header>
+
+<main class="cx-main">
+  <!-- Iniciar sesión -->
+  <div class="cx-card hidden" id="cxLogin">
+    <img src="icon-192-cuentas.png" alt="">
+    <h2>Cuentas</h2>
+    <p>Los registros de transacción (S-24) de la congregación. Entrá con el mismo email que usás en la app de asignaciones.</p>
+    <button type="button" class="btn" id="cxGoogle">Continuar con Google</button>
+    <div class="cx-sep">o con un link a tu correo</div>
+    <input type="email" id="cxEmail" placeholder="tu@email.com" autocomplete="email">
+    <button type="button" class="btn btn-primary" id="cxLink">Enviarme el link</button>
+    <p class="cx-err" id="cxLoginErr"></p>
+  </div>
+  <div class="cx-card hidden" id="cxSent"><img src="icon-192-cuentas.png" alt=""><h2>Revisá tu correo</h2><p>Te mandamos un link a <b id="cxSentTo"></b>. Abrilo desde este celular para entrar.</p><button type="button" class="btn" id="cxOtro">Usar otro email</button></div>
+  <!-- Código de la congregación -->
+  <div class="cx-card hidden" id="cxCodeBox">
+    <img src="icon-192-cuentas.png" alt="">
+    <h2>¿De qué congregación?</h2>
+    <p>Escribí el código de la congregación (el mismo de la app de asignaciones).</p>
+    <input id="cxCode" autocomplete="off" autocapitalize="characters" placeholder="CÓDIGO">
+    <button type="button" class="btn btn-primary" id="cxCodeOk">Entrar</button>
+    <p class="cx-err" id="cxCodeErr"></p>
+  </div>
+  <!-- Sin acceso -->
+  <div class="cx-card hidden" id="cxNo"><img src="icon-192-cuentas.png" alt=""><h2>No tenés acceso a Cuentas</h2><p id="cxNoTxt">Pedile al Super Admin que te dé el área Cuentas (o "Puede ver Cuentas") en Ajustes → Acceso.</p><button type="button" class="btn" id="cxNoSalir">Entrar con otro email</button></div>
+  <div class="cx-card hidden" id="cxCargando"><p>Cargando…</p></div>
+  <!-- La pestaña Cuentas (cuentas.js) -->
+  <section class="tab-panel hidden" id="panel-cuentas"><div id="cuentasRoot"></div></section>
+</main>
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+  /* Lo mínimo de la app de asignaciones que usa cuentas.js: datos de la congregación, sesión y utilidades. */
+  const firebaseConfig = {
+    apiKey: "AIzaSyCw014ucHQKqwsVTq1lEKAnZBl_9gAR01I",
+    authDomain: "asignaciones-salon.firebaseapp.com",
+    projectId: "asignaciones-salon",
+    storageBucket: "asignaciones-salon.firebasestorage.app",
+    messagingSenderId: "167010071335",
+    appId: "1:167010071335:web:0aca9b8cac2bbf5fd2ef02"
+  };
+  window.CUENTAS_APP = true;
+  const ACCESS_CODE_KEY = 'kh-access-code', AUTH_EMAIL_KEY = 'kh-auth-email';   // los mismos de la app de asignaciones
+  let data = { settings: {}, publishers: [] };
+  let fbDb = null, fbAuth = null, accessCode = null, currentUser = null, currentUserRole = null, congUnsub = null;
+  const $ = (id) => document.getElementById(id);
+  function escapeHtml(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+  function showToast(msg) {
+    const el = document.createElement('div'); el.className = 'toast'; el.textContent = msg;
+    $('toastContainer').appendChild(el);
+    requestAnimationFrame(() => el.classList.add('show'));
+    setTimeout(() => { el.classList.remove('show'); setTimeout(() => el.remove(), 300); }, 2400);
+  }
+  function switchTab() { /* esta app tiene una sola pantalla */ }
+  function canManageAnuncios() { return false; }
+  function accPubOf(email) { const e = String(email || '').toLowerCase(); return (data.publishers || []).find(p => p.email && String(p.email).toLowerCase() === e) || null; }
+  function normalizeCode(s) { return (s || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+  try { const c = normalizeCode(new URLSearchParams(location.search).get('codigo') || ''); if (c) localStorage.setItem(ACCESS_CODE_KEY, c); } catch (e) { /* sin acceso */ }
+  // Tema: el mismo que eligió en la app de asignaciones (o el del celular).
+  (function () {
+    let m = 'auto'; try { m = localStorage.getItem('kh-theme-mode') || 'auto'; } catch (e) { /* nada */ }
+    const dark = m === 'dark' || (m === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+  })();
+
+  function mostrar(id) {
+    ['cxLogin', 'cxSent', 'cxCodeBox', 'cxNo', 'cxCargando'].forEach(x => $(x).classList.toggle('hidden', x !== id));
+    $('panel-cuentas').classList.toggle('hidden', id !== 'panel');
+    $('cxSalir').classList.toggle('hidden', !currentUser);
+  }
+  function rolCuentas() {
+    const s = data.settings || {}, e = currentUser && currentUser.email;
+    if ((s.editorEmails || []).includes(e)) return 'super';
+    if ((s.cuentasAdminEmails || []).includes(e)) return 'cuentas';
+    if ((s.cuentasVerEmails || []).includes(e) || (s.cuentasJefesEmails || []).includes(e)) return 'cuentasver';
+    return null;
+  }
+  function conectar(code) {
+    if (congUnsub) { try { congUnsub(); } catch (e) { /* nada */ } }
+    accessCode = code;
+    mostrar('cxCargando');
+    congUnsub = fbDb.collection('congregations').doc(code).onSnapshot((snap) => {
+      if (!snap.exists) { accessCode = null; try { localStorage.removeItem(ACCESS_CODE_KEY); } catch (e) { /* nada */ } $('cxCodeErr').textContent = 'No existe una congregación con ese código.'; mostrar('cxCodeBox'); return; }
+      const d = snap.data() || {};
+      data = { settings: d.settings || {}, publishers: d.publishers || [] };
+      $('cxCong').textContent = data.settings.congregationName || 'Salón del Reino';
+      try { localStorage.setItem(ACCESS_CODE_KEY, code); } catch (e) { /* nada */ }
+      currentUserRole = rolCuentas();
+      if (!currentUserRole) { $('cxNoTxt').textContent = `${currentUser.email} no tiene el área Cuentas. Pedile al Super Admin que te la dé (o "Puede ver Cuentas") en Ajustes → Acceso.`; mostrar('cxNo'); return; }
+      mostrar('panel');
+      if (typeof cuentasOnRole === 'function') cuentasOnRole();
+    }, (err) => {
+      if (err && err.code === 'permission-denied') { $('cxNoTxt').textContent = `${currentUser.email} no tiene acceso a esta congregación. Pedile al Super Admin que te agregue en Ajustes → Acceso.`; mostrar('cxNo'); }
+      else { $('cxCodeErr').textContent = 'No se pudo conectar. Revisá tu conexión.'; mostrar('cxCodeBox'); }
+    });
+  }
+  function alEntrar() {
+    let code = null; try { code = localStorage.getItem(ACCESS_CODE_KEY); } catch (e) { /* nada */ }
+    if (code) conectar(code); else mostrar('cxCodeBox');
+  }
+  function iniciar() {
+    if (!window.firebase || !firebase.initializeApp) { mostrar('cxCodeBox'); $('cxCodeErr').textContent = 'No se pudo cargar. Revisá tu conexión.'; return; }
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    fbDb = firebase.firestore(); fbAuth = firebase.auth();
+    if (fbAuth.getRedirectResult) fbAuth.getRedirectResult().catch(() => {});
+    if (fbAuth.isSignInWithEmailLink(location.href)) {
+      let email = null; try { email = localStorage.getItem(AUTH_EMAIL_KEY); } catch (e) { /* nada */ }
+      if (!email) email = prompt('Confirmá tu email para entrar:');
+      if (email) fbAuth.signInWithEmailLink(email, location.href).then(() => { try { history.replaceState(null, '', location.pathname); } catch (e) { /* nada */ } }).catch(() => { $('cxLoginErr').textContent = 'El link ya se usó o venció. Pedí uno nuevo.'; });
+    }
+    fbAuth.onAuthStateChanged((user) => {
+      currentUser = user || null;
+      if (!user) { if (congUnsub) { try { congUnsub(); } catch (e) { /* nada */ } congUnsub = null; } mostrar('cxLogin'); return; }
+      alEntrar();
+    });
+  }
+  $('cxGoogle').addEventListener('click', async () => {
+    const provider = new firebase.auth.GoogleAuthProvider();
+    try { await fbAuth.signInWithPopup(provider); }
+    catch (e) { if (e && (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment')) fbAuth.signInWithRedirect(provider); else if (e && e.code !== 'auth/popup-closed-by-user') $('cxLoginErr').textContent = 'No se pudo entrar con Google.'; }
+  });
+  $('cxLink').addEventListener('click', async () => {
+    const email = $('cxEmail').value.trim().toLowerCase();
+    if (!email.includes('@')) { $('cxLoginErr').textContent = 'Escribí tu email.'; return; }
+    try {
+      await fbAuth.sendSignInLinkToEmail(email, { url: location.origin + location.pathname, handleCodeInApp: true });
+      try { localStorage.setItem(AUTH_EMAIL_KEY, email); } catch (e) { /* nada */ }
+      $('cxSentTo').textContent = email; mostrar('cxSent');
+    } catch (e) { $('cxLoginErr').textContent = 'No se pudo mandar el link. Revisá el email.'; }
+  });
+  $('cxOtro').addEventListener('click', () => mostrar('cxLogin'));
+  $('cxCodeOk').addEventListener('click', () => { const c = normalizeCode($('cxCode').value); if (!c) { $('cxCodeErr').textContent = 'Escribí el código.'; return; } $('cxCodeErr').textContent = ''; conectar(c); });
+  const salir = () => { if (fbAuth) fbAuth.signOut(); };
+  $('cxSalir').addEventListener('click', salir);
+  $('cxNoSalir').addEventListener('click', salir);
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  window.addEventListener('DOMContentLoaded', iniciar);
+</script>
+<script src="../cuentas.js"></script>
+</body>
+</html>

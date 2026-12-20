@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "Cuentas — Salón del Reino",
+  "short_name": "Cuentas",
+  "description": "Registros de transacción (S-24) de la congregación: donaciones de las cajas, pagos y adelantos, con dos firmas.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#EDEFEF",
+  "theme_color": "#212C34",
+  "orientation": "portrait-primary",
+  "icons": [
+    { "src": "icon-192-cuentas.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512-cuentas.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512-maskable-cuentas.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

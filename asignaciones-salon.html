@@ -1626,6 +1626,11 @@
           <div class="sa-link" id="saLinkAdmin"></div>
           <div class="sa-btns"><button type="button" class="btn wa" data-share-app="admin" data-how="wa">WhatsApp</button><button type="button" class="btn" data-share-app="admin" data-how="copy">Copiar link</button><button type="button" class="btn" data-share-app="admin" data-how="qr">Código QR</button></div>
         </div>
+        <div class="sa-row">
+          <div class="sa-t"><b>🧾 Para Cuentas</b><span>La app de Cuentas, aparte y con su propio ícono: para los hermanos de Cuentas y los ancianos. Primero dales el área Cuentas o "Puede ver Cuentas" en Acceso.</span></div>
+          <div class="sa-link" id="saLinkCuentas"></div>
+          <div class="sa-btns"><button type="button" class="btn wa" data-share-app="cuentas" data-how="wa">WhatsApp</button><button type="button" class="btn" data-share-app="cuentas" data-how="copy">Copiar link</button><button type="button" class="btn" data-share-app="cuentas" data-how="qr">Código QR</button></div>
+        </div>
       </div>
     </details>
     <div class="settings-group">Avisos</div>
@@ -2515,7 +2520,7 @@
     if (currentUserAreas.length === 1) return currentUserAreas[0];
     if ((s.anunciosOnlyEmails || []).includes(email)) return 'anuncios';
     // "Solo ver" con "Ver Cuentas" (los ancianos): entra a la app, solo a la pestaña Cuentas, para mirar.
-    if ((s.viewerEmails || []).includes(email) && (s.cuentasVerEmails || []).includes(email)) return 'cuentasver';
+    if ((s.viewerEmails || []).includes(email) && ((s.cuentasVerEmails || []).includes(email) || (s.cuentasJefesEmails || []).includes(email))) return 'cuentasver';
     if ((s.viewerEmails || []).includes(email)) return 'viewer';
     return 'super'; // fallback defensivo: no debería llegar acá si el login ya validó acceso
   }
@@ -6602,9 +6607,12 @@
   }
   // "Ver Cuentas": para los ancianos (ven los registros de Cuentas sin cambiar nada). El Super Admin y el área Cuentas ya los ven.
   function verCuentasRowHTML(email, fields) {
-    if (fields.includes('editorEmails') || fields.includes('cuentasAdminEmails')) return '';
+    // Coordinador o secretario: el único que anula o corrige un comprobante de Cuentas ya compartido (lo puede tener cualquiera).
+    const jf = (data.settings.cuentasJefesEmails || []).includes(email);
+    const jefe = `<div class="an-perm"><span>🛡 Coordinador o secretario<small style="display:block;font-weight:500;color:var(--ink-soft);font-size:11.5px;">Cuentas: el único que anula o corrige un comprobante ya compartido</small></span><button type="button" class="switch${jf ? ' on' : ''}" data-cta-jefe="${escapeHtml(email)}" aria-pressed="${jf}" aria-label="Coordinador o secretario"></button></div>`;
+    if (fields.includes('editorEmails') || fields.includes('cuentasAdminEmails')) return jefe;
     const on = (data.settings.cuentasVerEmails || []).includes(email);
-    return `<div class="an-perm"><span>👁 Puede ver Cuentas<small style="display:block;font-weight:500;color:var(--ink-soft);font-size:11.5px;">Para los ancianos: ven los registros sin cambiar nada</small></span><button type="button" class="switch${on ? ' on' : ''}" data-cta-ver="${escapeHtml(email)}" aria-pressed="${on}" aria-label="Puede ver Cuentas"></button></div>`;
+    return jefe + `<div class="an-perm"><span>👁 Puede ver Cuentas<small style="display:block;font-weight:500;color:var(--ink-soft);font-size:11.5px;">Para los ancianos: ven los registros sin cambiar nada</small></span><button type="button" class="switch${on ? ' on' : ''}" data-cta-ver="${escapeHtml(email)}" aria-pressed="${on}" aria-label="Puede ver Cuentas"></button></div>`;
   }
   function setAnunciosPerm(email, on) {
     const list = (data.settings.anunciosEmails || []).filter(e => e !== email);
@@ -6856,6 +6864,17 @@
       renderAccessLists();
       return;
     }
+    const cj = e.target.closest('[data-cta-jefe]');
+    if (cj) {
+      const list = (data.settings.cuentasJefesEmails || []).filter(x => x !== email);
+      const on = !(data.settings.cuentasJefesEmails || []).includes(email);
+      if (on) list.push(email);
+      data.settings.cuentasJefesEmails = list;
+      saveData();
+      renderAccessLists();
+      showToast(on ? 'Marcado como coordinador o secretario' : 'Ya no figura como coordinador o secretario');
+      return;
+    }
     const cv = e.target.closest('[data-cta-ver]');
     if (cv) {
       const list = (data.settings.cuentasVerEmails || []).filter(x => x !== email);
@@ -6904,6 +6923,8 @@
       const hadPerm = (data.settings.anunciosEmails || []).includes(email);
       const teniaFields = fieldsNow.slice();
       const veiaCuentas = (data.settings.cuentasVerEmails || []).includes(email);
+      const eraJefe = (data.settings.cuentasJefesEmails || []).includes(email);
+      data.settings.cuentasJefesEmails = (data.settings.cuentasJefesEmails || []).filter(x => x !== email);
       teniaFields.forEach(f => { data.settings[f] = data.settings[f].filter(x => x !== email); });
       data.settings.cuentasVerEmails = (data.settings.cuentasVerEmails || []).filter(x => x !== email);
       setAnunciosPerm(email, false);
@@ -6914,6 +6935,7 @@
         if (accFieldOf(email)) return;
         teniaFields.forEach(f => { data.settings[f] = data.settings[f] || []; data.settings[f].push(email); });
         if (veiaCuentas) data.settings.cuentasVerEmails = (data.settings.cuentasVerEmails || []).concat([email]);
+        if (eraJefe) data.settings.cuentasJefesEmails = (data.settings.cuentasJefesEmails || []).concat([email]);
         if (hadPerm) setAnunciosPerm(email, true);
         saveData();
         renderAccessLists();
@@ -7076,17 +7098,20 @@
     const code = accessCode || '';
     const vista = new URL('ver/ver.html', location.href); vista.search = ''; vista.hash = '';
     const admin = new URL(location.href); admin.search = ''; admin.hash = '';
-    if (code) { vista.searchParams.set('codigo', code); admin.searchParams.set('codigo', code); }
-    return { vista: vista.toString(), admin: admin.toString() };
+    const cuentas = new URL('cuentas/', location.href); cuentas.search = ''; cuentas.hash = '';
+    if (code) { vista.searchParams.set('codigo', code); admin.searchParams.set('codigo', code); cuentas.searchParams.set('codigo', code); }
+    return { vista: vista.toString(), admin: admin.toString(), cuentas: cuentas.toString() };
   }
   const SHARE_APP_MSG = {
     vista: (l) => `Ya tenemos la app de la congregación 🙌 Entrá a este link, pedí tu acceso y apenas lo apruebe ya podés usarla:\n👉 ${l}`,
-    admin: (l) => `Este es el link de la app de asignaciones, para cargar tu parte. Entrá con el mismo email que usás en la app de la congregación:\n👉 ${l}`
+    admin: (l) => `Este es el link de la app de asignaciones, para cargar tu parte. Entrá con el mismo email que usás en la app de la congregación:\n👉 ${l}`,
+    cuentas: (l) => `Este es el link de la app de Cuentas (registros S-24). Entrá con el mismo email de la app de la congregación y, en el celular, tocá "Agregar a la pantalla principal" para tenerla con su propio ícono:\n👉 ${l}`
   };
   function renderShareCard() {
     const l = appLinks();
     $('saLinkVista').textContent = l.vista;
     $('saLinkAdmin').textContent = l.admin;
+    if ($('saLinkCuentas')) $('saLinkCuentas').textContent = l.cuentas;
   }
   async function shareApp(kind, how) {
     if (!accessCode) { showToast('Conectate con un código primero (Ajustes → Sincronización)'); return; }
@@ -7127,21 +7152,21 @@
       const cong = (data.settings && data.settings.congregationName) || 'la congregación';
       g.fillStyle = '#212C34'; g.textAlign = 'center';
       g.font = `600 ${Math.round(size * 0.06)}px Georgia, serif`;
-      g.fillText(kind === 'admin' ? 'App de asignaciones' : 'Asignaciones de la congregación', size / 2, head * 0.5);
+      g.fillText(kind === 'cuentas' ? 'App de Cuentas' : kind === 'admin' ? 'App de asignaciones' : 'Asignaciones de la congregación', size / 2, head * 0.5);
       g.font = `${Math.round(size * 0.04)}px sans-serif`; g.fillStyle = '#5C6B74';
       g.fillText(cong, size / 2, head * 0.82);
       g.fillStyle = '#212C34'; g.font = `600 ${Math.round(size * 0.045)}px sans-serif`;
       g.fillText('Escaneá con la cámara del celular', size / 2, head + size + foot * 0.4);
       g.fillStyle = '#5C6B74'; g.font = `${Math.round(size * 0.035)}px sans-serif`;
-      g.fillText(kind === 'admin' ? 'Entrá con tu email de admin' : 'Entrá y pedí tu acceso', size / 2, head + size + foot * 0.75);
+      g.fillText(kind === 'admin' || kind === 'cuentas' ? 'Entrá con tu email de admin' : 'Entrá y pedí tu acceso', size / 2, head + size + foot * 0.75);
     }
     return c;
   }
   let qrCurrent = null;
   async function openQr(kind, link) {
     qrCurrent = { kind, link };
-    $('qrTitle').textContent = kind === 'admin' ? 'Link para los admins' : 'Link para los hermanos';
-    $('qrSub').textContent = kind === 'admin' ? 'App de asignaciones' : 'Lo escanean con la cámara, entran y piden acceso.';
+    $('qrTitle').textContent = kind === 'cuentas' ? 'Link para Cuentas' : kind === 'admin' ? 'Link para los admins' : 'Link para los hermanos';
+    $('qrSub').textContent = kind === 'cuentas' ? 'App de Cuentas (se instala con su propio ícono)' : kind === 'admin' ? 'App de asignaciones' : 'Lo escanean con la cámara, entran y piden acceso.';
     $('qrLink').textContent = link;
     $('qrBox').innerHTML = '<p class="hint">Generando…</p>';
     $('qrOverlay').classList.remove('hidden');
@@ -7159,7 +7184,7 @@
       const c = drawQr(qrCurrent.link, 1000, true, qrCurrent.kind);
       const a = document.createElement('a');
       a.href = c.toDataURL('image/png');
-      a.download = qrCurrent.kind === 'admin' ? 'qr-app-asignaciones.png' : 'qr-app-congregacion.png';
+      a.download = qrCurrent.kind === 'cuentas' ? 'qr-app-cuentas.png' : qrCurrent.kind === 'admin' ? 'qr-app-asignaciones.png' : 'qr-app-congregacion.png';
       document.body.appendChild(a); a.click(); a.remove();
     } catch (e) { showToast('No se pudo generar la imagen'); }
   });

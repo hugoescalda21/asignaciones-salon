@@ -24,6 +24,7 @@ rules_version = '2';
 // "viewerEmails"               = solo pueden ver (ver.html).
 // "cuentasAdminEmails"         = Admin de Cuentas (registros de transacción S-24: cargan, verifican, anulan).
 // "cuentasVerEmails"           = pueden ver los registros de Cuentas sin cambiar nada (los ancianos).
+// "cuentasJefesEmails"         = coordinador y secretario: los únicos que anulan un registro de Cuentas ya compartido.
 //
 // Qué controla el servidor:
 //  · Estas reglas: un Admin solo puede cambiar las semanas ("weeks"),
@@ -278,7 +279,7 @@ service cloud.firestore {
     // y adelantos. Los ven el Super Admin, el Admin de Cuentas y los que tienen "Ver Cuentas" (los
     // ancianos). Los carga el Admin de Cuentas (o el Super Admin) y siempre los firman dos hermanos:
     //  · se crean "pendiente", con quien lo rellenó;
-    //  · pasan a "verificado" una sola vez, con la firma de OTRO hermano;
+    //  · pasan a "verificado" una sola vez, con el nombre (escrito a mano) y la firma de OTRO hermano;
     //  · se pueden anular con un motivo; el historial ("log") solo crece;
     //  · nunca se editan los montos ni se borran.
     match /congregations/{code}/cuentas/{id} {
@@ -287,25 +288,30 @@ service cloud.firestore {
       function gestorC() { return enC('editorEmails') || enC('cuentasAdminEmails'); }
       function cambiaC(campos) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(campos); }
       function logCrece() { return request.resource.data.log is list && request.resource.data.log.size() > resource.data.get('log', []).size(); }
-      allow read: if request.auth != null && (gestorC() || enC('cuentasVerEmails'));
+      function jefeC() { return enC('cuentasJefesEmails'); }
+      function compartidoC() { return resource.data.get('compartido', false) == true; }
+      allow read: if request.auth != null && (gestorC() || jefeC() || enC('cuentasVerEmails'));
       allow create: if request.auth != null && gestorC()
                     && request.resource.data.estado == 'pendiente'
                     && request.resource.data.creadoPor == request.auth.token.email
                     && request.resource.data.tipo in ['donacion', 'pago', 'deposito', 'adelanto']
                     && request.resource.data.total is number
-                    && request.resource.data.rellenado.pubId is string
+                    && request.resource.data.rellenado.nombre is string && request.resource.data.rellenado.nombre.size() > 2
                     && request.resource.data.rellenado.firma is string && request.resource.data.rellenado.firma.size() < 200000
                     && !('verificado' in request.resource.data) && !('anulado' in request.resource.data);
-      allow update: if request.auth != null && gestorC() && logCrece() && (
-                      (resource.data.estado == 'pendiente' && request.resource.data.estado == 'verificado'
+      allow update: if request.auth != null && (gestorC() || jefeC()) && logCrece() && (
+                      (gestorC() && resource.data.estado == 'pendiente' && request.resource.data.estado == 'verificado'
                         && cambiaC(['estado', 'verificado', 'log'])
-                        && request.resource.data.verificado.pubId is string
-                        && request.resource.data.verificado.pubId != resource.data.rellenado.pubId
+                        && request.resource.data.verificado.nombre is string && request.resource.data.verificado.nombre.size() > 2
+                        && request.resource.data.verificado.nombre.lower() != resource.data.rellenado.nombre.lower()
                         && request.resource.data.verificado.firma is string && request.resource.data.verificado.firma.size() < 200000) ||
+                      // anular (o "Corregido"): mientras no se compartió, el área Cuentas; ya compartido, solo coordinador o secretario
                       (resource.data.estado != 'anulado' && request.resource.data.estado == 'anulado'
-                        && cambiaC(['estado', 'anulado', 'log'])
+                        && ((gestorC() && !compartidoC()) || jefeC())
+                        && cambiaC(['estado', 'anulado', 'log', 'reemplazadoPor'])
                         && request.resource.data.anulado.motivo is string && request.resource.data.anulado.motivo.size() > 0) ||
-                      (cambiaC(['log']))
+                      // compartir o bajar el PDF: queda en el historial y marcado como compartido (no se desmarca)
+                      (cambiaC(['log', 'compartido']) && request.resource.data.get('compartido', false) == true)
                     );
       allow delete: if false;
     }

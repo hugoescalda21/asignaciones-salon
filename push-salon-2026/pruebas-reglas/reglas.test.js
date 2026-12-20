@@ -21,13 +21,13 @@ try { require('firebase/compat/app').default.firestore.setLogLevel('silent'); } 
 const C = 'congregations/C';
 const S = {
   super: 'super@x.com', tec: 'tec@x.com', aco: 'aco@x.com', asig: 'asig@x.com', terr: 'terr@x.com', salon: 'salon@x.com',
-  anun: 'anun@x.com', cta: 'cta@x.com', anciano: 'anciano@x.com', ver: 'ver@x.com', ver2: 'ver2@x.com', enc: 'enc@x.com', afuera: 'afuera@x.com'
+  anun: 'anun@x.com', cta: 'cta@x.com', anciano: 'anciano@x.com', coord: 'coord@x.com', ver: 'ver@x.com', ver2: 'ver2@x.com', enc: 'enc@x.com', afuera: 'afuera@x.com'
 };
 const SETTINGS = {
   editorEmails: [S.super], tecnicoAdminEmails: [S.tec], acomodadoresAdminEmails: [S.aco],
   asignacionesAdminEmails: [S.asig], territoriosAdminEmails: [S.terr], salonAdminEmails: [S.salon], anunciosOnlyEmails: [S.anun],
-  anunciosEmails: [S.asig], viewerEmails: [S.ver, S.ver2, S.enc, S.anciano],
-  cuentasAdminEmails: [S.cta], cuentasVerEmails: [S.anciano]
+  anunciosEmails: [S.asig], viewerEmails: [S.ver, S.ver2, S.enc, S.anciano, S.coord],
+  cuentasAdminEmails: [S.cta], cuentasVerEmails: [S.anciano], cuentasJefesEmails: [S.coord]
 };
 
 let ok = 0, bad = 0;
@@ -210,11 +210,12 @@ const section = (t) => console.log('\n' + t);
   section('9b) Cuentas: registros de transacción (S-24)');
   const firma = 'data:image/png;base64,iVBORw0KGgo=';
   const nuevo = (por, extra) => Object.assign({ tipo: 'donacion', fecha: '2026-12-20', om: 85000, gc: 42500, otros: [], total: 127500, estado: 'pendiente', creadoPor: por,
-    rellenado: { pubId: 'p1', nombre: 'Hugo', firma, at: 'x' }, log: [{ que: 'rellenado', quien: 'Hugo', at: 'x' }] }, extra || {});
+    rellenado: { nombre: 'Hugo Escalda', firma, at: 'x' }, log: [{ que: 'rellenado', quien: 'Hugo', at: 'x' }] }, extra || {});
   await check('el Admin de Cuentas carga un registro pendiente', assertSucceeds(db(S.cta).doc(C + '/cuentas/r1').set(nuevo(S.cta))));
   await check('el Super Admin también', assertSucceeds(db(S.super).doc(C + '/cuentas/r2').set(nuevo(S.super))));
   await check('NO se crea ya verificado', assertFails(db(S.cta).doc(C + '/cuentas/r3').set(nuevo(S.cta, { estado: 'verificado' }))));
   await check('NO se crea a nombre de otro email', assertFails(db(S.cta).doc(C + '/cuentas/r4').set(nuevo(S.super))));
+  await check('NO se crea sin el nombre de quien lo rellena', assertFails(db(S.cta).doc(C + '/cuentas/r8').set(nuevo(S.cta, { rellenado: { nombre: '', firma, at: 'x' } }))));
   await check('NO con un tipo que no existe', assertFails(db(S.cta).doc(C + '/cuentas/r5').set(nuevo(S.cta, { tipo: 'otro' }))));
   await check('un anciano ("Ver Cuentas") NO carga', assertFails(db(S.anciano).doc(C + '/cuentas/r6').set(nuevo(S.anciano))));
   await check('un Admin técnico NO carga', assertFails(db(S.tec).doc(C + '/cuentas/r7').set(nuevo(S.tec))));
@@ -223,15 +224,23 @@ const section = (t) => console.log('\n' + t);
   await check('un hermano con "Solo ver" NO lo ve', assertFails(db(S.ver).doc(C + '/cuentas/r1').get()));
   await check('un Admin de Asignaciones NO lo ve', assertFails(db(S.asig).doc(C + '/cuentas/r1').get()));
   const log2 = [{ que: 'rellenado', quien: 'Hugo', at: 'x' }, { que: 'verificado', quien: 'Carlos', at: 'y' }];
-  await check('NO lo verifica el mismo hermano que lo rellenó', assertFails(db(S.cta).doc(C + '/cuentas/r1').update({ estado: 'verificado', verificado: { pubId: 'p1', nombre: 'Hugo', firma, at: 'y' }, log: log2 })));
-  await check('NO se cambian los montos al verificar', assertFails(db(S.cta).doc(C + '/cuentas/r1').update({ estado: 'verificado', verificado: { pubId: 'p2', nombre: 'Carlos', firma, at: 'y' }, total: 1, log: log2 })));
-  await check('lo verifica otro hermano (con su firma)', assertSucceeds(db(S.cta).doc(C + '/cuentas/r1').update({ estado: 'verificado', verificado: { pubId: 'p2', nombre: 'Carlos', firma, at: 'y' }, log: log2 })));
+  await check('NO lo verifica el mismo hermano que lo rellenó (mismo nombre, aunque cambien las mayúsculas)', assertFails(db(S.cta).doc(C + '/cuentas/r1').update({ estado: 'verificado', verificado: { nombre: 'hugo escalda', firma, at: 'y' }, log: log2 })));
+  await check('NO se cambian los montos al verificar', assertFails(db(S.cta).doc(C + '/cuentas/r1').update({ estado: 'verificado', verificado: { nombre: 'Carlos Vega', firma, at: 'y' }, total: 1, log: log2 })));
+  await check('lo verifica otro hermano (con su firma)', assertSucceeds(db(S.cta).doc(C + '/cuentas/r1').update({ estado: 'verificado', verificado: { nombre: 'Carlos Vega', firma, at: 'y' }, log: log2 })));
   await check('verificado: NO se edita el total', assertFails(db(S.cta).doc(C + '/cuentas/r1').update({ total: 5 })));
-  await check('NO se verifica dos veces', assertFails(db(S.cta).doc(C + '/cuentas/r1').update({ estado: 'verificado', verificado: { pubId: 'p3', nombre: 'X', firma, at: 'z' }, log: log2.concat([{ que: 'x' }]) })));
-  await check('se anota que se compartió (el historial crece)', assertSucceeds(db(S.cta).doc(C + '/cuentas/r1').update({ log: log2.concat([{ que: 'compartido', quien: 'Hugo', at: 'z' }]) })));
+  await check('NO se verifica dos veces', assertFails(db(S.cta).doc(C + '/cuentas/r1').update({ estado: 'verificado', verificado: { nombre: 'Otro Hermano', firma, at: 'z' }, log: log2.concat([{ que: 'x' }]) })));
+  await check('NO se anota en el historial sin marcarlo compartido', assertFails(db(S.cta).doc(C + '/cuentas/r1').update({ log: log2.concat([{ que: 'compartido', quien: 'Hugo', at: 'z' }]) })));
+  await check('se anota que se compartió (historial + "compartido")', assertSucceeds(db(S.cta).doc(C + '/cuentas/r1').update({ log: log2.concat([{ que: 'compartido', quien: 'Hugo', at: 'z' }]), compartido: true })));
+  await check('NO se desmarca "compartido"', assertFails(db(S.cta).doc(C + '/cuentas/r1').update({ log: log2.concat([{ que: 'a' }, { que: 'b' }]), compartido: false })));
   await check('el historial NO se achica', assertFails(db(S.cta).doc(C + '/cuentas/r1').update({ log: [] })));
   await check('NO se anula sin motivo', assertFails(db(S.cta).doc(C + '/cuentas/r1').update({ estado: 'anulado', anulado: { motivo: '' }, log: log2.concat([{ que: 'a' }, { que: 'b' }]) })));
-  await check('se anula con un motivo', assertSucceeds(db(S.cta).doc(C + '/cuentas/r1').update({ estado: 'anulado', anulado: { motivo: 'Monto mal cargado', por: 'Hugo', at: 'w' }, log: log2.concat([{ que: 'a' }, { que: 'b' }]) })));
+  await check('ya compartido: el Admin de Cuentas NO lo anula', assertFails(db(S.cta).doc(C + '/cuentas/r1').update({ estado: 'anulado', anulado: { motivo: 'Monto mal cargado', por: 'Hugo', at: 'w' }, log: log2.concat([{ que: 'a' }, { que: 'b' }]) })));
+  await check('ya compartido: ni el Super Admin', assertFails(db(S.super).doc(C + '/cuentas/r1').update({ estado: 'anulado', anulado: { motivo: 'Monto mal cargado', por: 'Hugo', at: 'w' }, log: log2.concat([{ que: 'a' }, { que: 'b' }]) })));
+  await check('el coordinador o el secretario lo ve', assertSucceeds(db(S.coord).doc(C + '/cuentas/r1').get()));
+  await check('ya compartido: el coordinador o el secretario lo anula con un motivo', assertSucceeds(db(S.coord).doc(C + '/cuentas/r1').update({ estado: 'anulado', anulado: { motivo: 'Monto mal cargado', por: 'Coord', at: 'w' }, log: log2.concat([{ que: 'a' }, { que: 'b' }]) })));
+  await check('el coordinador NO verifica ni carga (no es del área Cuentas)', assertFails(db(S.coord).doc(C + '/cuentas/r9').set(nuevo(S.coord))));
+  await check('sin compartir: el Admin de Cuentas lo corrige (el nuevo apunta al anterior)', assertSucceeds(db(S.cta).doc(C + '/cuentas/r10').set(nuevo(S.cta, { corrige: 'r2' }))));
+  await check('y el anterior queda anulado como "Corregido"', assertSucceeds(db(S.cta).doc(C + '/cuentas/r2').update({ estado: 'anulado', anulado: { motivo: 'Corregido', por: 'Martín', at: 'w' }, reemplazadoPor: 'r10', log: [{ que: 'rellenado' }, { que: 'corregido' }] })));
   await check('el anciano NO anula', assertFails(db(S.anciano).doc(C + '/cuentas/r2').update({ estado: 'anulado', anulado: { motivo: 'x' }, log: [{ que: 'a' }, { que: 'b' }] })));
   await check('NADIE borra un registro (ni el Super Admin)', assertFails(db(S.super).doc(C + '/cuentas/r2').delete()));
   await check('el Admin de Cuentas puede abrir la app (lee la congregación)', assertSucceeds(db(S.cta).doc(C).get()));
