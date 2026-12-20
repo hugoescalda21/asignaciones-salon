@@ -461,6 +461,26 @@ exports.onTerminado = onDocumentCreated({ document: 'congregations/{code}/termin
   return null;
 });
 
+// Cuentas: alguien cargó un registro de transacción (S-24) → aviso a los demás de Cuentas para que otro hermano lo verifique.
+const TIPOS_CUENTA = { donacion: 'Donación', pago: 'Pago', deposito: 'Depósito en la caja de efectivo', adelanto: 'Adelanto de efectivo' };
+exports.onCuentaCreated = onDocumentCreated({ document: 'congregations/{code}/cuentas/{rid}', region: REGION }, async (event) => {
+  const code = event.params.code;
+  const r = event.data && event.data.data();
+  if (!r || r.estado !== 'pendiente' || r._restoredAt) return null;
+  const cong = (await db.collection('congregations').doc(code).get()).data() || {};
+  const s = cong.settings || {};
+  const gestores = [...(s.cuentasAdminEmails || []), ...(s.editorEmails || [])].map((e) => String(e).toLowerCase());
+  const yo = r.rellenado && r.rellenado.pubId;
+  const pubIds = (cong.publishers || []).filter((p) => p.email && gestores.includes(String(p.email).toLowerCase()) && p.id !== yo).map((p) => p.id);
+  if (!pubIds.length) return null;
+  const f = String(r.fecha || '');
+  const monto = '$ ' + Number(r.total || 0).toLocaleString('es-AR', { maximumFractionDigits: 2 });
+  const n = await sendToPubs(code, pubIds, { title: 'Cuentas: falta verificar un registro', body: `${TIPOS_CUENTA[r.tipo] || 'Registro'} del ${f.slice(8)}/${f.slice(5, 7)} · ${monto}${r.rellenado && r.rellenado.nombre ? ' · lo rellenó ' + r.rellenado.nombre : ''}` },
+    APP_BASE + 'asignaciones-salon.html#cuentas', 'aviso', `cuenta-${event.params.rid}`);
+  console.log('[cuentas] registro para verificar', event.params.rid, '· celulares:', n);
+  return null;
+});
+
 exports.onPushSubscriptionDeleted = onDocumentDeleted({ document: 'pushSubscriptions/{token}', region: REGION }, (event) => {
   const d = (event.data && event.data.data()) || {};
   console.log('[push] SUSCRIPCIÓN BORRADA:', String(event.params.token).slice(0, 12) + '…',

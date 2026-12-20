@@ -70,6 +70,20 @@ if not "%ERRFN%"=="0" (
   goto :fin
 )
 for /f "delims=" %%l in ('findstr /c:"pruebas OK" "%TEMP%\asig-fn.txt"') do echo   %%l
+if "%REGLAS%"=="1" (
+  echo Corriendo las pruebas de las reglas del servidor ^(emuladores, tarda un poco^)...
+  pushd push-salon-2026\pruebas-reglas
+  call npm test > "%TEMP%\asig-reglas.txt" 2>&1
+  set ERRR=!errorlevel!
+  popd
+  if not "!ERRR!"=="0" (
+    type "%TEMP%\asig-reglas.txt" | findstr /c:"❌" /c:"Error"
+    echo.
+    echo Fallaron pruebas de las reglas. No publico nada.
+    goto :fin
+  )
+  for /f "delims=" %%l in ('findstr /c:" OK, " "%TEMP%\asig-reglas.txt"') do echo   %%l
+)
 echo.
 
 rem ---------- 4. Resumen y confirmacion ----------

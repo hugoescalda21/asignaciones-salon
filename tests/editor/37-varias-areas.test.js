@@ -35,7 +35,7 @@ let ok = 0, bad = 0; const check = (l, c, x) => { if (c) { ok++; console.log('  
   await p.click('[data-acc-area="asignacionesAdminEmails"]'); await p.waitForTimeout(120);
   check('desmarcar la última: pasa a Solo ver', await p.evaluate(() => !data.settings.asignacionesAdminEmails.includes('martin@x.com') && data.settings.viewerEmails.includes('martin@x.com') && document.querySelector('[data-acc-role="viewerEmails"]').classList.contains('on')));
   await p.click('[data-acc-role="admin"]'); await p.waitForTimeout(120);
-  check('"Admin" muestra las áreas sin cambiar nada todavía', await p.evaluate(() => document.querySelectorAll('#accMenuBody [data-acc-area]').length === 5 && data.settings.viewerEmails.includes('martin@x.com')));
+  check('"Admin" muestra las áreas sin cambiar nada todavía', await p.evaluate(() => document.querySelectorAll('#accMenuBody [data-acc-area]').length === 6 && data.settings.viewerEmails.includes('martin@x.com')));
   await p.click('[data-acc-area="tecnicoAdminEmails"]'); await p.waitForTimeout(120);
   await p.click('[data-acc-area="salonAdminEmails"]'); await p.waitForTimeout(120);
   check('marcar Equipo técnico y Mantenimiento: sale de Solo ver', await p.evaluate(() => data.settings.tecnicoAdminEmails.includes('martin@x.com') && data.settings.salonAdminEmails.includes('martin@x.com') && !data.settings.viewerEmails.includes('martin@x.com')));
@@ -45,7 +45,7 @@ let ok = 0, bad = 0; const check = (l, c, x) => { if (c) { ok++; console.log('  
   check('Deshacer lo devuelve a las dos', await p.evaluate(() => data.settings.tecnicoAdminEmails.includes('martin@x.com') && data.settings.salonAdminEmails.includes('martin@x.com')));
   await p.evaluate(() => closeAccMenu());
   await p.click('#accAddToggle'); await p.fill('#newRoleEmail', 'nuevo@x.com'); await p.selectOption('#newRoleSelect', 'tecnicoAdminEmails'); await p.waitForTimeout(80);
-  check('al agregar un admin aparece "También maneja" (sin el área elegida)', await p.evaluate(() => !$('newRoleAlsoWrap').classList.contains('hidden') && $('newRoleAlsoWrap').querySelectorAll('input').length === 4 && !$('newRoleAlsoWrap').querySelector('input[value="tecnicoAdminEmails"]')));
+  check('al agregar un admin aparece "También maneja" (sin el área elegida)', await p.evaluate(() => !$('newRoleAlsoWrap').classList.contains('hidden') && $('newRoleAlsoWrap').querySelectorAll('input').length === 5 && !$('newRoleAlsoWrap').querySelector('input[value="tecnicoAdminEmails"]')));
   await p.check('#newRoleAlsoWrap input[value="acomodadoresAdminEmails"]'); await p.click('#addRoleBtn'); await p.waitForTimeout(120);
   check('se agrega en las dos áreas', await p.evaluate(() => data.settings.tecnicoAdminEmails.includes('nuevo@x.com') && data.settings.acomodadoresAdminEmails.includes('nuevo@x.com')));
   await p.click('#accAddToggle'); await p.selectOption('#newRoleSelect', 'viewerEmails'); await p.waitForTimeout(50);

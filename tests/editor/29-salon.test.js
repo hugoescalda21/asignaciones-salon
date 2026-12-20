@@ -218,7 +218,7 @@ let ok = 0, bad = 0; const check = (l, c, x) => { if (c) { ok++; console.log('  
   await click(p, '#salonRoot [data-s="view"][data-k="cal"]');
   await p.screenshot({ path: path.join(SHOTS, 'salon-calendario.png'), fullPage: true });
   await p.screenshot({ path: path.join(SHOTS, 'salon-barra.png'), clip: { x: 0, y: 760, width: 390, height: 84 } });
-  check('los 7 botones de abajo entran en el celular', await p.evaluate(() => [...document.querySelectorAll('.bottom-tabs .tab-btn:not(.hidden)')].every(b => b.scrollWidth <= b.clientWidth + 1) && document.documentElement.scrollWidth <= 390));
+  check('los botones de abajo (7, u 8 con Cuentas) entran en el celular', await p.evaluate(() => [...document.querySelectorAll('.bottom-tabs .tab-btn:not(.hidden)')].every(b => b.scrollWidth <= b.clientWidth + 1) && document.documentElement.scrollWidth <= 390));
   check('próximos: una vez por trabajo', await p.evaluate(() => [...document.querySelectorAll('#salonRoot .sl-ev')].filter(e => /Corte de pasto/.test(e.innerText)).length === 1));
   check('sin errores', !p.errs.length, p.errs);
   Object.assign(store, await p.evaluate(() => window.__store));

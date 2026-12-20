@@ -13,7 +13,7 @@ firebase.initializeApp({
 
 const messaging = firebase.messaging();
 
-const CACHE_NAME = 'asignaciones-salon-v69';
+const CACHE_NAME = 'asignaciones-salon-v70';
 const ASSETS = [
   './asignaciones-salon.html',
   './territorios.js',
@@ -22,6 +22,8 @@ const ASSETS = [
   './ficha-pdf.js',
   './salon.js',
   './panel.js',
+  './cuentas.js',
+  './cuentas/S-24-S.pdf',
   './paletas-asignaciones.css',
   './mapa.js',
   './vendor/leaflet/leaflet.js',

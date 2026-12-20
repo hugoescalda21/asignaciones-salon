@@ -22,6 +22,8 @@ rules_version = '2';
 // "anunciosEmails"             = permiso extra "Puede publicar anuncios"
 //                                para cualquiera de los tres Admin.
 // "viewerEmails"               = solo pueden ver (ver.html).
+// "cuentasAdminEmails"         = Admin de Cuentas (registros de transacción S-24: cargan, verifican, anulan).
+// "cuentasVerEmails"           = pueden ver los registros de Cuentas sin cambiar nada (los ancianos).
 //
 // Qué controla el servidor:
 //  · Estas reglas: un Admin solo puede cambiar las semanas ("weeks"),
@@ -59,6 +61,7 @@ service cloud.firestore {
       function esSoloAnuncios() { return mail() in lista('anunciosOnlyEmails'); }
       function esTerritorios() { return mail() in lista('territoriosAdminEmails'); }
       function esSalon() { return mail() in lista('salonAdminEmails'); }
+      function esCuentas() { return mail() in lista('cuentasAdminEmails'); }
       function puedeAnuncios() { return esSuper() || esSoloAnuncios() || mail() in lista('anunciosEmails'); }
       // Qué partes del documento cambian en este guardado (primer nivel:
       // settings, publishers, weeks, anuncios, timerLog...).
@@ -70,7 +73,7 @@ service cloud.firestore {
       // listas de acceso de ESA congregación puntual (.get(..., []) por
       // si alguna lista todavía no existe).
       allow read: if request.auth != null && (
-                    esSuper() || esAdmin() || esSoloAnuncios() || esTerritorios() || esSalon() ||
+                    esSuper() || esAdmin() || esSoloAnuncios() || esTerritorios() || esSalon() || esCuentas() ||
                     mail() in lista('viewerEmails')
                   );
 
@@ -85,7 +88,7 @@ service cloud.firestore {
                     esSuper() ||
                     (esAdmin() && (soloCambia(['weeks']) || (puedeAnuncios() && soloCambia(['weeks', 'anuncios'])))) ||
                     (esSoloAnuncios() && soloCambia(['anuncios'])) ||
-                    ((esTerritorios() || esSalon()) && puedeAnuncios() && soloCambia(['anuncios']))
+                    ((esTerritorios() || esSalon() || esCuentas()) && puedeAnuncios() && soloCambia(['anuncios']))
                   );
 
       // Nunca se borra una congregación completa desde la app.
@@ -100,7 +103,7 @@ service cloud.firestore {
       function en(campo) { return request.auth.token.email in ajustes().get(campo, []); }
       allow create: if request.auth != null
                     && (en('editorEmails') || en('tecnicoAdminEmails') || en('acomodadoresAdminEmails') ||
-                        en('asignacionesAdminEmails') || en('territoriosAdminEmails') || en('salonAdminEmails') || en('anunciosOnlyEmails') || en('viewerEmails'))
+                        en('asignacionesAdminEmails') || en('territoriosAdminEmails') || en('salonAdminEmails') || en('anunciosOnlyEmails') || en('viewerEmails') || en('cuentasAdminEmails'))
                     && request.resource.data.keys().hasOnly(['at', 'app', 'kind', 'msg', 'where', 'role', 'device', 'online'])
                     && request.resource.data.msg is string && request.resource.data.msg.size() <= 500
                     && request.resource.data.get('where', '') is string && request.resource.data.get('where', '').size() <= 1000;
@@ -117,7 +120,7 @@ service cloud.firestore {
       function enT(c) { return request.auth.token.email in ajT().get(c, []); }
       function conAccesoT() {
         return enT('editorEmails') || enT('tecnicoAdminEmails') || enT('acomodadoresAdminEmails') ||
-               enT('asignacionesAdminEmails') || enT('territoriosAdminEmails') || enT('salonAdminEmails') || enT('anunciosOnlyEmails') || enT('viewerEmails');
+               enT('asignacionesAdminEmails') || enT('territoriosAdminEmails') || enT('salonAdminEmails') || enT('anunciosOnlyEmails') || enT('viewerEmails') || enT('cuentasAdminEmails');
       }
       function gestorT() { return enT('editorEmails') || enT('territoriosAdminEmails'); }
       function encargadoDeGrupo() {
@@ -136,7 +139,7 @@ service cloud.firestore {
       function enS(c) { return request.auth.token.email in ajS().get(c, []); }
       function conAccesoS() {
         return enS('editorEmails') || enS('tecnicoAdminEmails') || enS('acomodadoresAdminEmails') ||
-               enS('asignacionesAdminEmails') || enS('territoriosAdminEmails') || enS('salonAdminEmails') || enS('anunciosOnlyEmails') || enS('viewerEmails');
+               enS('asignacionesAdminEmails') || enS('territoriosAdminEmails') || enS('salonAdminEmails') || enS('anunciosOnlyEmails') || enS('viewerEmails') || enS('cuentasAdminEmails');
       }
       function editaGrupo() {
         let g = /databases/$(database)/documents/congregations/$(code)/terr/grupos;
@@ -156,7 +159,7 @@ service cloud.firestore {
       function gestorX() { return enX('editorEmails') || enX('territoriosAdminEmails'); }
       function conAccesoX() {
         return gestorX() || enX('tecnicoAdminEmails') || enX('acomodadoresAdminEmails') ||
-               enX('asignacionesAdminEmails') || enX('salonAdminEmails') || enX('anunciosOnlyEmails') || enX('viewerEmails');
+               enX('asignacionesAdminEmails') || enX('salonAdminEmails') || enX('anunciosOnlyEmails') || enX('viewerEmails') || enX('cuentasAdminEmails');
       }
       function avisoValido() {
         let d = request.resource.data;
@@ -179,7 +182,7 @@ service cloud.firestore {
       function enL(c) { return request.auth.token.email in ajL().get(c, []); }
       function conAccesoL() {
         return enL('editorEmails') || enL('tecnicoAdminEmails') || enL('acomodadoresAdminEmails') || enL('asignacionesAdminEmails') ||
-               enL('territoriosAdminEmails') || enL('salonAdminEmails') || enL('anunciosOnlyEmails') || enL('viewerEmails');
+               enL('territoriosAdminEmails') || enL('salonAdminEmails') || enL('anunciosOnlyEmails') || enL('viewerEmails') || enL('cuentasAdminEmails');
       }
       // "externos": hermanos de otra congregación (salón compartido) con su teléfono y, los voluntarios del salón, su email.
       // "invitaciones": los enlaces para que se anoten hermanos de otra congregación sin cuenta.
@@ -197,7 +200,7 @@ service cloud.firestore {
       function gestorA() { return enA('editorEmails') || enA('salonAdminEmails'); }
       function conAccesoA() {
         return gestorA() || enA('tecnicoAdminEmails') || enA('acomodadoresAdminEmails') || enA('asignacionesAdminEmails') ||
-               enA('territoriosAdminEmails') || enA('anunciosOnlyEmails') || enA('viewerEmails');
+               enA('territoriosAdminEmails') || enA('anunciosOnlyEmails') || enA('viewerEmails') || enA('cuentasAdminEmails');
       }
       function anotadoValido() {
         let d = request.resource.data;
@@ -222,7 +225,7 @@ service cloud.firestore {
       function gestorF() { return enF('editorEmails') || enF('salonAdminEmails'); }
       function conAccesoF() {
         return gestorF() || enF('tecnicoAdminEmails') || enF('acomodadoresAdminEmails') || enF('asignacionesAdminEmails') ||
-               enF('territoriosAdminEmails') || enF('anunciosOnlyEmails') || enF('viewerEmails');
+               enF('territoriosAdminEmails') || enF('anunciosOnlyEmails') || enF('viewerEmails') || enF('cuentasAdminEmails');
       }
       function fichaValida() {
         let d = request.resource.data;
@@ -271,6 +274,42 @@ service cloud.firestore {
     // cualquier persona logueada (ya haya pasado el control de
     // acceso de su congregación) puede registrar o borrar su propio
     // token sin exponer nada del resto de los datos.
+    // Cuentas — registros de transacción (formulario S-24): donaciones de las cajas, pagos, depósitos
+    // y adelantos. Los ven el Super Admin, el Admin de Cuentas y los que tienen "Ver Cuentas" (los
+    // ancianos). Los carga el Admin de Cuentas (o el Super Admin) y siempre los firman dos hermanos:
+    //  · se crean "pendiente", con quien lo rellenó;
+    //  · pasan a "verificado" una sola vez, con la firma de OTRO hermano;
+    //  · se pueden anular con un motivo; el historial ("log") solo crece;
+    //  · nunca se editan los montos ni se borran.
+    match /congregations/{code}/cuentas/{id} {
+      function ajC() { return get(/databases/$(database)/documents/congregations/$(code)).data.settings; }
+      function enC(c) { return request.auth.token.email in ajC().get(c, []); }
+      function gestorC() { return enC('editorEmails') || enC('cuentasAdminEmails'); }
+      function cambiaC(campos) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(campos); }
+      function logCrece() { return request.resource.data.log is list && request.resource.data.log.size() > resource.data.get('log', []).size(); }
+      allow read: if request.auth != null && (gestorC() || enC('cuentasVerEmails'));
+      allow create: if request.auth != null && gestorC()
+                    && request.resource.data.estado == 'pendiente'
+                    && request.resource.data.creadoPor == request.auth.token.email
+                    && request.resource.data.tipo in ['donacion', 'pago', 'deposito', 'adelanto']
+                    && request.resource.data.total is number
+                    && request.resource.data.rellenado.pubId is string
+                    && request.resource.data.rellenado.firma is string && request.resource.data.rellenado.firma.size() < 200000
+                    && !('verificado' in request.resource.data) && !('anulado' in request.resource.data);
+      allow update: if request.auth != null && gestorC() && logCrece() && (
+                      (resource.data.estado == 'pendiente' && request.resource.data.estado == 'verificado'
+                        && cambiaC(['estado', 'verificado', 'log'])
+                        && request.resource.data.verificado.pubId is string
+                        && request.resource.data.verificado.pubId != resource.data.rellenado.pubId
+                        && request.resource.data.verificado.firma is string && request.resource.data.verificado.firma.size() < 200000) ||
+                      (resource.data.estado != 'anulado' && request.resource.data.estado == 'anulado'
+                        && cambiaC(['estado', 'anulado', 'log'])
+                        && request.resource.data.anulado.motivo is string && request.resource.data.anulado.motivo.size() > 0) ||
+                      (cambiaC(['log']))
+                    );
+      allow delete: if false;
+    }
+
     match /pushSubscriptions/{token} {
       allow read: if false; // solo la función en la nube los lee (con permisos de administrador, salta las reglas)
       allow write: if request.auth != null

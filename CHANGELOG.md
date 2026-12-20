@@ -6,6 +6,16 @@ actualización, revisá primero qué se agregó en la versión más reciente.
 
 ---
 
+## Cuentas: registros de transacción (S-24) — 20 dic 2026 (caché asignaciones-salon-v70)
+
+- Pestaña nueva **Cuentas** para cargar las **donaciones de las cajas de contribución**, los **pagos**, los **depósitos en la caja de efectivo** y los **adelantos de efectivo**: fecha, Obra mundial, Gastos de la congregación y hasta 3 conceptos más; el total se calcula solo.
+- **Dos firmas**: lo rellena un hermano (elige su nombre y firma con el dedo) y lo **verifica otro hermano** (no puede ser el mismo), en el mismo celular o desde el suyo. A los de Cuentas les llega un aviso cuando hay un registro para verificar.
+- **El S-24 original completo** (`cuentas/S-24-S.pdf`) con la fecha, la casilla, los montos, el total y las dos firmas: se comparte por WhatsApp con el menú del celular (o se descarga). Si está anulado o pendiente, el PDF lo dice.
+- **El registro queda guardado** (`congregations/{código}/cuentas`), por mes con los totales de donaciones y de pagos. Una vez verificado **no se edita**; si hubo un error se **anula con un motivo** (queda a la vista). **Nadie lo borra.** El historial anota quién lo rellenó, verificó, compartió o anuló.
+- **Quién**: área nueva **Cuentas** en Ajustes → Acceso (carga, verifica, anula); el interruptor **"Puede ver Cuentas"** para los ancianos (ven todo y bajan el PDF, sin cambiar nada; si tienen "Solo ver", entran a la app solo a Cuentas). El Super Admin también. Los demás hermanos no la ven.
+- **Reglas del servidor** nuevas para los registros (sin editar lo verificado, sin borrar, verificación por otro hermano). Hay que publicar reglas y funciones (`publicar.bat` lo hace solo, y ahora corre también las pruebas de las reglas cuando cambian).
+- Pruebas: `tests/editor/38-cuentas.test.js` (36), 24 de reglas en `pruebas-reglas`; editor 1048 OK.
+
 ## Un mismo hermano admin de varias áreas — 20 dic 2026 (caché asignaciones-salon-v69)
 
 - En **Ajustes → Acceso**, el menú de cada persona ahora tiene **Tipo de acceso** (Super Admin, Admin, Solo anuncios, Solo ver) y, si es Admin, **Áreas que maneja**, donde se pueden marcar varias: Equipo técnico, Acomodadores, Asignaciones, Territorios y Mantenimiento. Si se desmarcan todas, pasa a "Solo ver". "Quitar acceso" lo saca de todas (y "Deshacer" lo devuelve a todas).

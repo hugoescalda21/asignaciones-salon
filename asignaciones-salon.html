@@ -1112,6 +1112,9 @@
     .bottom-tabs .tab-btn { min-width: 0; padding-left: 1px; padding-right: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .bottom-tabs:has(.tab-btn[data-tab="territorios"]:not(.hidden)):has(.tab-btn[data-tab="salon"]:not(.hidden)) .tab-btn { font-size: 9.5px; letter-spacing: -.02em; }
     .bottom-tabs .tab-btn[data-tab="salon"] { white-space: normal; overflow-wrap: anywhere; line-height: 1.15; }
+    /* Con Cuentas también son 8: un poco más chicos. */
+    .bottom-tabs:has(.tab-btn[data-tab="territorios"]:not(.hidden)):has(.tab-btn[data-tab="salon"]:not(.hidden)):has(.tab-btn[data-tab="cuentas"]:not(.hidden)) .tab-btn { font-size: 8.4px; letter-spacing: -.04em; }
+    .bottom-tabs:has(.tab-btn[data-tab="cuentas"]:not(.hidden)) .tab-btn svg { width: 17px; height: 17px; }
     .modal-overlay { padding: 0; align-items: flex-end; }
     .modal { max-width: 100%; width: 100%; max-height: 92vh; border-radius: 14px 14px 0 0; padding: 22px 18px calc(18px + env(safe-area-inset-bottom)); }
 
@@ -1352,6 +1355,7 @@
       <button class="tab-btn" data-tab="hermanos">Hermanos</button>
       <button class="tab-btn hidden" data-tab="territorios">Territorios</button>
       <button class="tab-btn hidden" data-tab="salon">Mantenimiento</button>
+      <button class="tab-btn hidden" data-tab="cuentas">Cuentas</button>
       <button class="tab-btn" data-tab="ajustes">Ajustes</button>
       <button class="tab-btn" id="navAnunciosBtn" type="button">📢 Anuncios</button>
     </nav>
@@ -1541,6 +1545,7 @@
   <!-- ---------------- Ajustes ---------------- -->
   <section class="tab-panel hidden" id="panel-territorios"><div id="terrRoot"></div></section>
   <section class="tab-panel hidden" id="panel-salon"><div id="salonRoot"></div></section>
+  <section class="tab-panel hidden" id="panel-cuentas"><div id="cuentasRoot"></div></section>
 
   <section class="tab-panel hidden" id="panel-ajustes">
     <div class="settings-group">Congregación</div>
@@ -1595,6 +1600,7 @@
             <option value="asignacionesAdminEmails">Admin — Asignaciones</option>
             <option value="territoriosAdminEmails">Admin — Territorios</option>
             <option value="salonAdminEmails">Admin — Mantenimiento</option>
+            <option value="cuentasAdminEmails">Admin — Cuentas</option>
             <option value="anunciosOnlyEmails">Solo anuncios</option>
             <option value="viewerEmails" selected>Solo ver</option>
           </select>
@@ -1736,6 +1742,7 @@
   <button class="tab-btn" data-tab="hermanos"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20v-1.2a5.8 5.8 0 0 1 11.6 0V20"/><circle cx="17" cy="9" r="2.6"/><path d="M16 13.2c2.4.4 4 1.9 4 4V20h-3.2"/></svg><br>Hermanos</button>
   <button class="tab-btn hidden" data-tab="territorios"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg><br>Territorios</button>
   <button class="tab-btn hidden" data-tab="salon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><br>Mante&shy;nimiento</button>
+  <button class="tab-btn hidden" data-tab="cuentas"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><path d="M7 15h3"/></svg><br>Cuentas</button>
   <button class="tab-btn" data-tab="ajustes"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="6" r="2"/><line x1="11" y1="6" x2="20" y2="6"/><line x1="4" y1="6" x2="7" y2="6"/><circle cx="15" cy="12" r="2"/><line x1="17" y1="12" x2="20" y2="12"/><line x1="4" y1="12" x2="13" y2="12"/><circle cx="9" cy="18" r="2"/><line x1="11" y1="18" x2="20" y2="18"/><line x1="4" y1="18" x2="7" y2="18"/></svg><br>Ajustes</button>
   <button class="tab-btn" id="navAnunciosBtnMobile" type="button"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 6a9 9 0 0 1 0 12"/></svg><br>Anuncios</button>
 </nav>
@@ -2479,8 +2486,8 @@
   let currentUserRole = 'super'; // se recalcula tras el login: 'super' | 'tecnico' | 'acomodadores' | 'asignaciones' | 'territorios' | 'salon' | 'multi' | 'anuncios' | 'viewer' | 'grupo'
   /* Áreas de admin. Una persona puede manejar varias (está en varias listas de Ajustes → Acceso): entonces su
      rol es 'multi' y currentUserAreas dice cuáles. Con una sola, el rol es esa área (como siempre). */
-  const AREA_FIELDS = { tecnico: 'tecnicoAdminEmails', acomodadores: 'acomodadoresAdminEmails', asignaciones: 'asignacionesAdminEmails', territorios: 'territoriosAdminEmails', salon: 'salonAdminEmails' };
-  const AREA_NOMBRE = { tecnico: 'Equipo técnico', acomodadores: 'Acomodadores', asignaciones: 'Asignaciones', territorios: 'Territorios', salon: 'Mantenimiento' };
+  const AREA_FIELDS = { tecnico: 'tecnicoAdminEmails', acomodadores: 'acomodadoresAdminEmails', asignaciones: 'asignacionesAdminEmails', territorios: 'territoriosAdminEmails', salon: 'salonAdminEmails', cuentas: 'cuentasAdminEmails' };
+  const AREA_NOMBRE = { tecnico: 'Equipo técnico', acomodadores: 'Acomodadores', asignaciones: 'Asignaciones', territorios: 'Territorios', salon: 'Mantenimiento', cuentas: 'Cuentas' };
   const REU_AREAS = ['tecnico', 'acomodadores', 'asignaciones'];   // las de la pestaña Programa
   let currentUserAreas = [];
   function computeUserAreas() {
@@ -2507,6 +2514,8 @@
     if (currentUserAreas.length > 1) return 'multi';
     if (currentUserAreas.length === 1) return currentUserAreas[0];
     if ((s.anunciosOnlyEmails || []).includes(email)) return 'anuncios';
+    // "Solo ver" con "Ver Cuentas" (los ancianos): entra a la app, solo a la pestaña Cuentas, para mirar.
+    if ((s.viewerEmails || []).includes(email) && (s.cuentasVerEmails || []).includes(email)) return 'cuentasver';
     if ((s.viewerEmails || []).includes(email)) return 'viewer';
     return 'super'; // fallback defensivo: no debería llegar acá si el login ya validó acceso
   }
@@ -2556,6 +2565,8 @@
     if (role === 'territorios') { if (typeof terrOnRole === 'function') terrOnRole(); if (typeof panelOnRole === 'function') panelOnRole(); return; }
     // "Admin — Mantenimiento": solo la pestaña Mantenimiento (trabajos del Salón y limpieza).
     if (role === 'salon') { if (typeof salonOnRole === 'function') salonOnRole(); if (typeof panelOnRole === 'function') panelOnRole(); return; }
+    // "Admin — Cuentas" (solo esa área) o un anciano con "Ver Cuentas": solo la pestaña Cuentas.
+    if (role === 'cuentas' || role === 'cuentasver') { if (typeof cuentasOnRole === 'function') cuentasOnRole(); if (typeof panelOnRole === 'function') panelOnRole(); return; }
     const narrow = role === 'tecnico' || role === 'acomodadores' || role === 'asignaciones' || role === 'multi';
     // Varias áreas sin ninguna de reuniones (por ejemplo Territorios y Mantenimiento): sin la pestaña Programa.
     const sinReu = role === 'multi' && !userAreas().some(a => REU_AREAS.includes(a));
@@ -2566,7 +2577,7 @@
     if (narrow) {
       const activeBtn = document.querySelector('.tab-btn.active');
       const activeTab = activeBtn ? activeBtn.dataset.tab : 'programa';
-      if (['timer', 'hermanos', 'ajustes'].includes(activeTab) || (sinReu && activeTab === 'programa')) switchTab(sinReu ? (tieneArea('territorios') ? 'territorios' : 'salon') : 'programa');
+      if (['timer', 'hermanos', 'ajustes'].includes(activeTab) || (sinReu && activeTab === 'programa')) switchTab(sinReu ? (tieneArea('territorios') ? 'territorios' : tieneArea('salon') ? 'salon' : 'cuentas') : 'programa');
     }
     // Dentro de Programa: para roles acotados, sin subpestañas ni calendario —
     // van directo a lo que les corresponde.
@@ -2599,6 +2610,7 @@
     if (role === 'super') { renderSetupChecklist($('setupList'), false); startAccessRequests(); openRequestsFromLink(); }
     if (typeof terrOnRole === 'function') terrOnRole();
     if (typeof salonOnRole === 'function') salonOnRole();
+    if (typeof cuentasOnRole === 'function') cuentasOnRole();
     if (typeof panelOnRole === 'function') panelOnRole();
   }
   let applyingRemoteUpdate = false; // evita que un cambio recibido de la nube dispare otro guardado
@@ -2762,7 +2774,7 @@
         const isEditor = (remoteSettings.editorEmails || []).includes(currentUser.email);
         const isTecnico = (remoteSettings.tecnicoAdminEmails || []).includes(currentUser.email);
         const isAcomodadores = (remoteSettings.acomodadoresAdminEmails || []).includes(currentUser.email);
-        const isAsignaciones = (remoteSettings.asignacionesAdminEmails || []).includes(currentUser.email) || (remoteSettings.territoriosAdminEmails || []).includes(currentUser.email) || (remoteSettings.salonAdminEmails || []).includes(currentUser.email);
+        const isAsignaciones = (remoteSettings.asignacionesAdminEmails || []).includes(currentUser.email) || (remoteSettings.territoriosAdminEmails || []).includes(currentUser.email) || (remoteSettings.salonAdminEmails || []).includes(currentUser.email) || (remoteSettings.cuentasAdminEmails || []).includes(currentUser.email);
         const isViewer = (remoteSettings.viewerEmails || []).includes(currentUser.email) || (remoteSettings.anunciosOnlyEmails || []).includes(currentUser.email);
         const orphaned = !(remoteSettings.editorEmails || []).length; // congregación de antes del login: nadie es editor todavía
         if (orphaned) {
@@ -2999,6 +3011,13 @@
       ['🗓', 'Calendario de trabajos', 'Cada trabajo con su día, su responsable y su auxiliar. Si se repite (el corte de pasto, por ejemplo), aparece solo.'],
       ['🙋', 'Voluntarios', 'Los hermanos se anotan desde la vista (pestaña Mantenimiento) con "Me sumo". Vos ves quiénes van, podés agregar o quitar y pedir más por WhatsApp.'],
       ['🧹', 'Limpieza', 'La rotación de los grupos (de Territorios), las semanas que limpia otra congregación y las tareas.']] },
+    cuentas: { badge: 'Admin — Cuentas', lead: 'Vas a cargar los registros de transacción (S-24): las donaciones de las cajas, los pagos y los adelantos.', tips: [
+      ['✍', 'Dos firmas', 'Lo rellena un hermano con su nombre y su firma, y otro lo verifica con la suya.'],
+      ['📤', 'El S-24 en PDF', 'Con las dos firmas sale el formulario original completo, para mandarlo por WhatsApp.'],
+      ['🔒', 'Nada se borra', 'Una vez verificado no se edita; si hubo un error, se anula con un motivo y se carga de nuevo.']] },
+    cuentasver: { badge: 'Cuentas — para ver', lead: 'Podés ver los registros de transacción de la congregación y bajar el S-24 de cada uno.', tips: [
+      ['📅', 'Por mes', 'Con los totales de donaciones y de pagos.'],
+      ['✓', 'Estado', 'Cada registro dice si ya lo verificó un segundo hermano o si está anulado (con el motivo).']] },
     grupo: { badge: 'Encargado de grupo', lead: 'Acá organizás las salidas al servicio de tu grupo.', tips: [
       ['🗓', 'Salidas de la semana', 'Tocá "+ Salida" para cargar las fijas (se repiten solas) o una solo para esta semana.'],
       ['🙋', 'Quién conduce', 'Elegilo en cada salida, o tocá "Auto-asignar conductores" para repartir parejo.'],
@@ -3155,6 +3174,7 @@
     else if (tab === 'timer') { renderWeeklyPartsGrid(); }
     else if (tab === 'territorios' && typeof terrRender === 'function') { terrRender(); }
     else if (tab === 'salon' && typeof salonRender === 'function') { salonRender(); }
+    else if (tab === 'cuentas' && typeof cuentasRender === 'function') { cuentasRender(); }
     else if (tab === 'panel' && typeof panelRender === 'function') { panelRender(); }
   }
   document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => {
@@ -6560,13 +6580,14 @@
     if (currentSubtab === 'programa') renderProgramSection();
   });
 
-  const ROLE_FIELDS = ['editorEmails', 'tecnicoAdminEmails', 'acomodadoresAdminEmails', 'asignacionesAdminEmails', 'territoriosAdminEmails', 'salonAdminEmails', 'anunciosOnlyEmails', 'viewerEmails'];
-  const AN_PERM_FIELDS = ['tecnicoAdminEmails', 'acomodadoresAdminEmails', 'asignacionesAdminEmails', 'territoriosAdminEmails', 'salonAdminEmails']; // roles a los que se les puede dar el permiso de anuncios
+  const ROLE_FIELDS = ['editorEmails', 'tecnicoAdminEmails', 'acomodadoresAdminEmails', 'asignacionesAdminEmails', 'territoriosAdminEmails', 'salonAdminEmails', 'cuentasAdminEmails', 'anunciosOnlyEmails', 'viewerEmails'];
+  const AN_PERM_FIELDS = ['tecnicoAdminEmails', 'acomodadoresAdminEmails', 'asignacionesAdminEmails', 'territoriosAdminEmails', 'salonAdminEmails', 'cuentasAdminEmails']; // roles a los que se les puede dar el permiso de anuncios
   const ROLE_LABELS = {
     editorEmails: 'Super Admin',
     tecnicoAdminEmails: 'Admin — Equipo técnico',
     territoriosAdminEmails: 'Admin — Territorios',
     salonAdminEmails: 'Admin — Mantenimiento',
+    cuentasAdminEmails: 'Admin — Cuentas',
     acomodadoresAdminEmails: 'Admin — Acomodadores',
     asignacionesAdminEmails: 'Admin — Asignaciones',
     anunciosOnlyEmails: 'Solo anuncios',
@@ -6579,6 +6600,12 @@
     const on = (data.settings.anunciosEmails || []).includes(r.email);
     return `<div class="an-perm"><span>📢 Puede publicar anuncios</span><button type="button" class="switch${on ? ' on' : ''}" data-an-perm="${escapeHtml(r.email)}" aria-pressed="${on}" aria-label="Puede publicar anuncios: ${escapeHtml(r.email)}"></button></div>`;
   }
+  // "Ver Cuentas": para los ancianos (ven los registros de Cuentas sin cambiar nada). El Super Admin y el área Cuentas ya los ven.
+  function verCuentasRowHTML(email, fields) {
+    if (fields.includes('editorEmails') || fields.includes('cuentasAdminEmails')) return '';
+    const on = (data.settings.cuentasVerEmails || []).includes(email);
+    return `<div class="an-perm"><span>👁 Puede ver Cuentas<small style="display:block;font-weight:500;color:var(--ink-soft);font-size:11.5px;">Para los ancianos: ven los registros sin cambiar nada</small></span><button type="button" class="switch${on ? ' on' : ''}" data-cta-ver="${escapeHtml(email)}" aria-pressed="${on}" aria-label="Puede ver Cuentas"></button></div>`;
+  }
   function setAnunciosPerm(email, on) {
     const list = (data.settings.anunciosEmails || []).filter(e => e !== email);
     if (on) list.push(email);
@@ -6586,7 +6613,7 @@
   }
 
   /* ---- Lista de Acceso: grupos por rol, buscador y filtros ---- */
-  const ROLE_SHORT = { tecnicoAdminEmails: 'Equipo técnico', acomodadoresAdminEmails: 'Acomodadores', asignacionesAdminEmails: 'Asignaciones', territoriosAdminEmails: 'Territorios', salonAdminEmails: 'Mantenimiento' };
+  const ROLE_SHORT = { tecnicoAdminEmails: 'Equipo técnico', acomodadoresAdminEmails: 'Acomodadores', asignacionesAdminEmails: 'Asignaciones', territoriosAdminEmails: 'Territorios', salonAdminEmails: 'Mantenimiento', cuentasAdminEmails: 'Cuentas' };
   const accState = { filter: 'all', viewerOpen: false, menuEmail: null, picking: false };
   function accNorm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
   function accPubOf(email) { const e = String(email).toLowerCase(); return (data.publishers || []).find(p => p.email && String(p.email).toLowerCase() === e) || null; }
@@ -6753,12 +6780,13 @@
       + tipo('admin', 'Admin', 'Las áreas que marques abajo', verAreas)
       + tipo('anunciosOnlyEmails', 'Solo anuncios', '', field === 'anunciosOnlyEmails' && !verAreas)
       + tipo('viewerEmails', 'Solo ver', '', field === 'viewerEmails' && !verAreas);
-    const AREA_DESC = { tecnicoAdminEmails: 'Audio, video, micrófonos, plataforma', acomodadoresAdminEmails: 'Acomodadores de cada reunión', asignacionesAdminEmails: 'Programa de las reuniones y semana especial', territoriosAdminEmails: 'Territorios, grupos y salidas', salonAdminEmails: 'Trabajos del Salón y limpieza' };
+    const AREA_DESC = { tecnicoAdminEmails: 'Audio, video, micrófonos, plataforma', acomodadoresAdminEmails: 'Acomodadores de cada reunión', asignacionesAdminEmails: 'Programa de las reuniones y semana especial', territoriosAdminEmails: 'Territorios, grupos y salidas', salonAdminEmails: 'Trabajos del Salón y limpieza', cuentasAdminEmails: 'Registros de transacción (S-24): donaciones y pagos' };
     const areaBtns = verAreas ? `<div class="an-fl">Áreas que maneja <span>· podés marcar varias</span></div><div class="acc-areas">${AN_PERM_FIELDS.map(f => { const on = fields.includes(f); return `<button type="button" data-acc-area="${f}" class="${on ? 'on' : ''}" aria-pressed="${on}"><span class="acc-box" aria-hidden="true">${on ? '✓' : ''}</span><span><b>${ROLE_SHORT[f]}</b><small>${AREA_DESC[f]}</small></span></button>`; }).join('')}</div>
       <p class="hint" style="margin:6px 0 0;">${esAdmin ? 'Si desmarcás todas las áreas, pasa a "Solo ver".' : 'Marcá al menos un área.'}</p>` : '';
     const item = (k, ic, label, sub, cls) => `<button type="button" class="role-menu-item${cls ? ' ' + cls : ''}" data-accm="${k}"><span class="rmi-ic">${ic}</span><span><b>${label}</b>${sub ? `<small>${sub}</small>` : ''}</span></button>`;
     $('accMenuBody').innerHTML = `<div class="an-fl" style="margin-top:0;">Tipo de acceso</div><div class="acc-roles">${roleBtns}</div>${areaBtns}
       ${esAdmin ? anPermRowHTML({ email, field: fields.find(f => AN_PERM_FIELDS.includes(f)) }) : anPermRowHTML({ email, field })}
+      ${verCuentasRowHTML(email, fields)}
       <div style="margin-top:10px;">
         ${item('send', '📤', 'Mandarle el link por WhatsApp', field === 'viewerEmails' ? 'El de la vista de la congregación' : 'El de la app de asignaciones')}
         ${item('link', '🔗', pub ? 'Cambiar hermano vinculado' : 'Vincular a un hermano', pub ? '' : 'Para que vea sus propias asignaciones')}
@@ -6828,6 +6856,17 @@
       renderAccessLists();
       return;
     }
+    const cv = e.target.closest('[data-cta-ver]');
+    if (cv) {
+      const list = (data.settings.cuentasVerEmails || []).filter(x => x !== email);
+      const on = !(data.settings.cuentasVerEmails || []).includes(email);
+      if (on) list.push(email);
+      data.settings.cuentasVerEmails = list;
+      saveData();
+      renderAccessLists();
+      showToast(on ? 'Ahora puede ver Cuentas' : 'Ya no ve Cuentas');
+      return;
+    }
     const sw = e.target.closest('[data-an-perm]');
     if (sw) {
       const on = !(data.settings.anunciosEmails || []).includes(email);
@@ -6864,7 +6903,9 @@
       if (currentUser && email === currentUser.email && field === 'editorEmails' && accIsLastSuper(email)) { showToast('No podés sacarte a vos mismo si sos el único Super Admin'); return; }
       const hadPerm = (data.settings.anunciosEmails || []).includes(email);
       const teniaFields = fieldsNow.slice();
+      const veiaCuentas = (data.settings.cuentasVerEmails || []).includes(email);
       teniaFields.forEach(f => { data.settings[f] = data.settings[f].filter(x => x !== email); });
+      data.settings.cuentasVerEmails = (data.settings.cuentasVerEmails || []).filter(x => x !== email);
       setAnunciosPerm(email, false);
       closeAccMenu();
       saveData();
@@ -6872,6 +6913,7 @@
       showToast(`Se quitó el acceso a ${email}`, () => {
         if (accFieldOf(email)) return;
         teniaFields.forEach(f => { data.settings[f] = data.settings[f] || []; data.settings[f].push(email); });
+        if (veiaCuentas) data.settings.cuentasVerEmails = (data.settings.cuentasVerEmails || []).concat([email]);
         if (hadPerm) setAnunciosPerm(email, true);
         saveData();
         renderAccessLists();
@@ -7284,7 +7326,7 @@
     const nameOk = !!name && name !== 'Mi Congregación';
     const timesOk = tOk(s.meetingTimeSemana) && tOk(s.meetingTimeFinde);
     const active = (data.publishers || []).filter(p => p.status !== 'inactivo');
-    const admins = new Set(['tecnicoAdminEmails', 'acomodadoresAdminEmails', 'asignacionesAdminEmails', 'territoriosAdminEmails', 'salonAdminEmails'].flatMap(f => s[f] || [])).size;
+    const admins = new Set(['tecnicoAdminEmails', 'acomodadoresAdminEmails', 'asignacionesAdminEmails', 'territoriosAdminEmails', 'salonAdminEmails', 'cuentasAdminEmails'].flatMap(f => s[f] || [])).size;
     const soloAn = (s.anunciosOnlyEmails || []).length;
     const viewers = (s.viewerEmails || []).length;
     const people = accPeople();
@@ -8224,6 +8266,7 @@
 <script src="fichas-modelo.js"></script>
 <script src="ficha-pdf.js"></script>
 <script src="salon.js"></script>
+<script src="cuentas.js"></script>
 <script src="panel.js"></script>
 </body>
 </html>
