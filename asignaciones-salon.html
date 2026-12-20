@@ -736,6 +736,16 @@
   .acc-roles { display: flex; flex-direction: column; gap: 5px; }
   .acc-roles button { display: flex; justify-content: space-between; align-items: center; border: 1px solid var(--line); background: var(--surface); border-radius: 9px; padding: 9px 11px; font: inherit; font-size: 13px; color: var(--ink); cursor: pointer; text-align: left; }
   .acc-roles button.on { border: 2px solid var(--emphasis); font-weight: 700; }
+  .acc-roles button small.acc-sub { display: block; font-size: 11.5px; color: var(--ink-soft); font-weight: 500; }
+  .acc-areas { display: flex; flex-direction: column; gap: 5px; }
+  .acc-areas button { display: flex; gap: 10px; align-items: center; border: 1px solid var(--line); background: var(--surface); border-radius: 9px; padding: 9px 11px; font: inherit; font-size: 13px; color: var(--ink); cursor: pointer; text-align: left; }
+  .acc-areas button.on { border: 2px solid var(--emphasis); }
+  .acc-areas button small { display: block; font-size: 11.5px; color: var(--ink-soft); }
+  .acc-box { width: 18px; height: 18px; border: 1.5px solid var(--ink-faint); border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 900; flex-shrink: 0; }
+  .acc-areas button.on .acc-box { background: var(--emphasis); border-color: var(--emphasis); color: var(--on-emphasis); }
+  .acc-also { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 9px; font-size: 12.5px; }
+  .acc-also > span { width: 100%; font-weight: 600; }
+  .acc-also label { display: inline-flex; gap: 5px; align-items: center; }
   .acc-pick { display: flex; width: 100%; border: none; border-bottom: 1px solid var(--line); background: none; padding: 10px 2px; font: inherit; font-size: 13.5px; color: var(--ink); text-align: left; cursor: pointer; }
   .acc-pick:hover { background: var(--bg); }
 
@@ -1590,6 +1600,7 @@
           </select>
           <button class="btn" id="addRoleBtn" style="flex-shrink:0;">+ Agregar</button>
         </div>
+        <div id="newRoleAlsoWrap" class="hidden acc-also"></div>
         <label id="newRoleAnWrap" class="hidden" style="display:flex; align-items:center; gap:8px; margin-top:9px; font-size:12.5px; font-weight:600;"><input type="checkbox" id="newRoleAnChk"> 📢 También puede publicar anuncios</label>
       </div>
       <input type="search" id="accSearch" class="acc-search" placeholder="🔍 Buscar por nombre o email" aria-label="Buscar por nombre o email" autocomplete="off">
@@ -2132,8 +2143,10 @@
   // pantalla porque no tiene la subpestaña Equipo técnico visible).
   function rolesForCurrentUser(type) {
     const all = getRoles(type);
-    if (currentUserRole === 'tecnico') return all.filter(r => !r.key.startsWith('usher'));
-    if (currentUserRole === 'acomodadores') return all.filter(r => r.key.startsWith('usher'));
+    if (currentUserRole === 'super') return all;
+    const t = tieneArea('tecnico'), u = tieneArea('acomodadores');   // con las dos (o ninguna), todos los puestos
+    if (t && !u) return all.filter(r => !r.key.startsWith('usher'));
+    if (u && !t) return all.filter(r => r.key.startsWith('usher'));
     return all;
   }
 
@@ -2463,17 +2476,36 @@
   let fbUnsubscribe = null;
   let accessCode = null;
   let currentUser = null;
-  let currentUserRole = 'super'; // se recalcula tras el login: 'super' | 'tecnico' | 'acomodadores' | 'asignaciones' | 'viewer'
+  let currentUserRole = 'super'; // se recalcula tras el login: 'super' | 'tecnico' | 'acomodadores' | 'asignaciones' | 'territorios' | 'salon' | 'multi' | 'anuncios' | 'viewer' | 'grupo'
+  /* Áreas de admin. Una persona puede manejar varias (está en varias listas de Ajustes → Acceso): entonces su
+     rol es 'multi' y currentUserAreas dice cuáles. Con una sola, el rol es esa área (como siempre). */
+  const AREA_FIELDS = { tecnico: 'tecnicoAdminEmails', acomodadores: 'acomodadoresAdminEmails', asignaciones: 'asignacionesAdminEmails', territorios: 'territoriosAdminEmails', salon: 'salonAdminEmails' };
+  const AREA_NOMBRE = { tecnico: 'Equipo técnico', acomodadores: 'Acomodadores', asignaciones: 'Asignaciones', territorios: 'Territorios', salon: 'Mantenimiento' };
+  const REU_AREAS = ['tecnico', 'acomodadores', 'asignaciones'];   // las de la pestaña Programa
+  let currentUserAreas = [];
+  function computeUserAreas() {
+    if (!currentUser || !data || !data.settings) return [];
+    const s = data.settings, e = currentUser.email;
+    return Object.keys(AREA_FIELDS).filter(a => (s[AREA_FIELDS[a]] || []).includes(e));
+  }
+  function userAreas() {
+    if (currentUserRole === 'super') return Object.keys(AREA_FIELDS);
+    if (currentUserRole === 'multi') return currentUserAreas;
+    return AREA_FIELDS[currentUserRole] ? [currentUserRole] : [];
+  }
+  function tieneArea(a) { return userAreas().includes(a); }
+  // Qué parte de cada reunión ve y carga: el Equipo técnico (o los acomodadores) y/o el Programa.
+  function verTecnico() { const r = userAreas().filter(a => REU_AREAS.includes(a)); return currentUserRole === 'super' || !r.length || r.some(a => a !== 'asignaciones'); }
+  function verPrograma() { const r = userAreas().filter(a => REU_AREAS.includes(a)); return currentUserRole === 'super' || !r.length || r.includes('asignaciones'); }
+  function areasTexto(areas) { const n = areas.map(a => AREA_NOMBRE[a]); return n.length > 1 ? n.slice(0, -1).join(', ') + ' y ' + n[n.length - 1] : (n[0] || ''); }
   function computeUserRole() {
     if (!currentUser) return 'super';
     const email = currentUser.email;
     const s = data.settings;
     if ((s.editorEmails || []).includes(email)) return 'super';
-    if ((s.tecnicoAdminEmails || []).includes(email)) return 'tecnico';
-    if ((s.acomodadoresAdminEmails || []).includes(email)) return 'acomodadores';
-    if ((s.asignacionesAdminEmails || []).includes(email)) return 'asignaciones';
-    if ((s.territoriosAdminEmails || []).includes(email)) return 'territorios';
-    if ((s.salonAdminEmails || []).includes(email)) return 'salon';
+    currentUserAreas = computeUserAreas();
+    if (currentUserAreas.length > 1) return 'multi';
+    if (currentUserAreas.length === 1) return currentUserAreas[0];
     if ((s.anunciosOnlyEmails || []).includes(email)) return 'anuncios';
     if ((s.viewerEmails || []).includes(email)) return 'viewer';
     return 'super'; // fallback defensivo: no debería llegar acá si el login ya validó acceso
@@ -2524,25 +2556,35 @@
     if (role === 'territorios') { if (typeof terrOnRole === 'function') terrOnRole(); if (typeof panelOnRole === 'function') panelOnRole(); return; }
     // "Admin — Mantenimiento": solo la pestaña Mantenimiento (trabajos del Salón y limpieza).
     if (role === 'salon') { if (typeof salonOnRole === 'function') salonOnRole(); if (typeof panelOnRole === 'function') panelOnRole(); return; }
-    const narrow = role === 'tecnico' || role === 'acomodadores' || role === 'asignaciones';
+    const narrow = role === 'tecnico' || role === 'acomodadores' || role === 'asignaciones' || role === 'multi';
+    // Varias áreas sin ninguna de reuniones (por ejemplo Territorios y Mantenimiento): sin la pestaña Programa.
+    const sinReu = role === 'multi' && !userAreas().some(a => REU_AREAS.includes(a));
+    document.querySelectorAll('.tab-btn[data-tab="programa"]').forEach(b => b.classList.toggle('hidden', sinReu));
     // Pestañas principales: Cronómetro, Hermanos y Ajustes quedan solo para Super Admin.
     document.querySelectorAll('.tab-btn[data-tab="timer"], .tab-btn[data-tab="hermanos"], .tab-btn[data-tab="ajustes"]')
       .forEach(b => b.classList.toggle('hidden', narrow));
     if (narrow) {
       const activeBtn = document.querySelector('.tab-btn.active');
       const activeTab = activeBtn ? activeBtn.dataset.tab : 'programa';
-      if (['timer', 'hermanos', 'ajustes'].includes(activeTab)) switchTab('programa');
+      if (['timer', 'hermanos', 'ajustes'].includes(activeTab) || (sinReu && activeTab === 'programa')) switchTab(sinReu ? (tieneArea('territorios') ? 'territorios' : 'salon') : 'programa');
     }
     // Dentro de Programa: para roles acotados, sin subpestañas ni calendario —
     // van directo a lo que les corresponde.
-    $('subtabsBar') && $('subtabsBar').classList.toggle('hidden', narrow);
+    // Con Equipo técnico (o Acomodadores) y Asignaciones a la vez, quedan las dos subpestañas.
+    const ambas = verTecnico() && verPrograma();
+    // Si de los puestos solo maneja los acomodadores, la subpestaña se llama así.
+    const stT = $('subtabTecnico') && [...$('subtabTecnico').childNodes].find(n => n.nodeType === 3 && /Equipo técnico|Acomodadores/.test(n.textContent));
+    if (stT) stT.textContent = role !== 'super' && tieneArea('acomodadores') && !tieneArea('tecnico') ? 'Acomodadores' : 'Equipo técnico';
+    $('subtabsBar') && $('subtabsBar').classList.toggle('hidden', narrow && !ambas);
     $('monthSummaryBlock').classList.toggle('hidden', narrow);
-    if (role === 'asignaciones') {
+    if (narrow && ambas) {
+      // nada que forzar: se elige con las subpestañas
+    } else if (role === 'asignaciones' || (narrow && !verTecnico())) {
       $('technicalSection').classList.add('hidden');
       $('programSection').classList.remove('hidden');
       currentSubtab = 'programa';
       renderProgramSection();
-    } else if (role === 'tecnico' || role === 'acomodadores') {
+    } else if (role === 'tecnico' || role === 'acomodadores' || (narrow && !verPrograma())) {
       $('technicalSection').classList.remove('hidden');
       $('programSection').classList.add('hidden');
       currentSubtab = 'tecnico';
@@ -2962,6 +3004,14 @@
       ['🙋', 'Quién conduce', 'Elegilo en cada salida, o tocá "Auto-asignar conductores" para repartir parejo.'],
       ['📤', 'Compartir', 'Mandá las salidas de la semana por WhatsApp al grupo.']] }
   };
+  // Bienvenida para quien maneja varias áreas: junta la primera idea de cada una.
+  function welcomeMulti() {
+    const areas = userAreas();
+    if (!areas.length) return null;
+    const vistos = new Set(), tips = [];
+    areas.forEach(a => (WELCOME_ROLES[a] ? WELCOME_ROLES[a].tips : []).forEach(t => { if (!vistos.has(t[1]) && tips.length < 4) { vistos.add(t[1]); tips.push(t); } }));
+    return { badge: 'Admin — ' + areasTexto(areas), lead: 'Vas a manejar ' + areasTexto(areas.map(a => a)).toLowerCase().replace('equipo técnico', 'el Equipo técnico') + '. Cada pestaña tiene lo de su área.', tips };
+  }
   let welcomeRole = null;
   function welcomeKey(role) { return 'kh-welcome-' + role; }
   function welcomeFirstName() {
@@ -2987,7 +3037,7 @@
     const role = welcomeRole;
     const first = welcomeFirstName();
     const hola = first ? 'Hola, ' + escapeHtml(first) : '¡Bienvenido!';
-    const cfg = WELCOME_ROLES[role];
+    const cfg = role === 'multi' ? welcomeMulti() : WELCOME_ROLES[role];
     if (cfg) {
       $('onbBody').innerHTML = `<span class="wl-badge">${escapeHtml(cfg.badge)}</span><h3>${hola}</h3><p class="wl-lead">${escapeHtml(cfg.lead)}</p>`
         + cfg.tips.map(([ic, t, x]) => `<div class="wl-tip"><span class="ti" aria-hidden="true">${ic}</span><div><b>${escapeHtml(t)}</b><span>${escapeHtml(x)}</span></div></div>`).join('');
@@ -3145,8 +3195,8 @@
     const roles = rolesForCurrentUser(type);
     const pr = (w && w.program) || {};
     const core = programCore(pr, type, especialDe(monday));
-    const showTec = currentUserRole !== 'asignaciones';
-    const showProg = currentUserRole !== 'tecnico' && currentUserRole !== 'acomodadores';
+    const showTec = verTecnico();
+    const showProg = verPrograma();
     const tecMissing = showTec ? roles.filter(r => !(w && w.roles && w.roles[r.key])).length : 0;
     const progMissing = showProg ? core.filter(x => !x).length : 0;
     const tecFilled = showTec ? roles.length - tecMissing : 0;
@@ -3192,7 +3242,7 @@
     renderEspBanner();
   }
   /* ---------- Semana especial: aviso arriba de la reunión y la ventana para cargarla ---------- */
-  const puedeEsp = () => currentUserRole === 'super' || currentUserRole === 'asignaciones';
+  const puedeEsp = () => currentUserRole === 'super' || tieneArea('asignaciones');
   const diaLargo = (iso) => { const { dayName, day } = formatDate(iso); return `${dayName.toLowerCase()} ${day}`; };
   // Qué cambia esa semana, en palabras: "la reunión de entre semana es el martes 22 a las 19:30 (en vez del jueves 24)".
   function espCambios(monday) {
@@ -4631,7 +4681,7 @@
       doc.setFont('helvetica', 'bold'); doc.setFontSize(13);
       doc.text(`${t === 'finde' ? 'Fin de semana' : 'Entre semana'} — ${dayName} ${day} de ${MESES[new Date(date + 'T00:00:00').getMonth()]}`, 40, y);
       let tableStartY = y + 12;
-      if (currentUserRole !== 'asignaciones') {
+      if (verTecnico()) {
         const body = roles.filter(r => t !== 'finde' || r.key !== 'cronometrista').map(r => {
           const p = data.publishers.find(pp => pp.id === week.roles[r.key]);
           return [r.label, p ? p.name : '—'];
@@ -4649,7 +4699,7 @@
         y = tableStartY;
       }
 
-      const pEntries = (currentUserRole === 'tecnico' || currentUserRole === 'acomodadores') ? [] : pEntriesCheck;
+      const pEntries = !verPrograma() ? [] : pEntriesCheck;
       if (pEntries.length) {
         const progBody = pEntries.map(e => {
           if (e.section) return [{ content: e.section, colSpan: 2, styles: { fillColor: [237, 239, 239], textColor: [92, 107, 116], fontStyle: 'bold', fontSize: 8.5 } }];
@@ -4854,10 +4904,10 @@
     const week = typeObj.roles;
     const lines = [`🏛️ *${congName}*`, `*Asignaciones — ${dayName} ${day} de ${monthKey(date)}*`];
     lines.push('');
-    if (currentUserRole !== 'asignaciones') {
+    if (verTecnico()) {
       rolesForCurrentUser(currentType).forEach(r => { const p = data.publishers.find(pp => pp.id === week[r.key]); lines.push(`${r.emoji} *${r.label}:* ${p ? p.name : '—'}`); });
     }
-    const pEntries = (currentUserRole === 'tecnico' || currentUserRole === 'acomodadores') ? [] : programEntries(typeObj.program, currentType, especialDe(currentMonday));
+    const pEntries = !verPrograma() ? [] : programEntries(typeObj.program, currentType, especialDe(currentMonday));
     if (pEntries.length) {
       lines.push('', '📖 *Programa*', '');
       pEntries.forEach(e => {
@@ -6541,13 +6591,21 @@
   function accNorm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
   function accPubOf(email) { const e = String(email).toLowerCase(); return (data.publishers || []).find(p => p.email && String(p.email).toLowerCase() === e) || null; }
   function accPeople() {
-    const out = [];
+    const out = [], porEmail = new Map();
     ROLE_FIELDS.forEach(field => (data.settings[field] || []).forEach(email => {
+      if (porEmail.has(email)) { porEmail.get(email).fields.push(field); return; }   // admin de varias áreas: una sola fila
       const pub = accPubOf(email);
       const canAn = field === 'editorEmails' || field === 'anunciosOnlyEmails' || (AN_PERM_FIELDS.includes(field) && (data.settings.anunciosEmails || []).includes(email));
-      out.push({ email, field, pub, name: pub ? pub.name : '', canAn });
+      const r = { email, field, fields: [field], pub, name: pub ? pub.name : '', canAn };
+      porEmail.set(email, r); out.push(r);
     }));
     return out;
+  }
+  // Todas las listas de Acceso en las que está un email (un admin puede estar en varias áreas).
+  function accFieldsOf(email) { return ROLE_FIELDS.filter(f => (data.settings[f] || []).includes(email)); }
+  function accRoleText(fields) {
+    const areas = fields.filter(f => AN_PERM_FIELDS.includes(f));
+    return areas.length > 1 ? areas.map(f => ROLE_SHORT[f]).join(' + ') : ROLE_SHORT[fields[0]] || '';
   }
   function accFieldOf(email) { return ROLE_FIELDS.find(f => (data.settings[f] || []).includes(email)) || null; }
   function accHl(text, q) {
@@ -6582,7 +6640,7 @@
     const byName = (a, b) => (a.name || a.email).localeCompare(b.name || b.email, 'es');
     const rowHTML = (r) => {
       const you = currentUser && r.email === currentUser.email ? ' <span style="font-weight:400; color:var(--ink-faint);">(vos)</span>' : '';
-      const sub = [ROLE_SHORT[r.field], r.name ? accHl(r.email, q) : 'sin hermano vinculado'].filter(Boolean).join(' · ');
+      const sub = [escapeHtml(accRoleText(r.fields)), r.name ? accHl(r.email, q) : 'sin hermano vinculado'].filter(Boolean).join(' · ');
       const e = escapeHtml(r.email);
       return `<div class="acc-row">
         <button type="button" class="acc-main" data-acc="${e}">${r.name ? `<b>${accHl(r.name, q)}${you}</b>` : `<b class="acc-mail">${accHl(r.email, q)}${you}</b>`}<small>${sub}</small></button>
@@ -6616,17 +6674,28 @@
     if (ROLE_FIELDS.some(f => (data.settings[f] || []).includes(email))) { showToast('Ese email ya tiene un rol asignado — buscalo en la lista'); return; }
     data.settings[field] = data.settings[field] || [];
     data.settings[field].push(email);
+    // "También maneja": otras áreas de admin marcadas al agregarlo.
+    const tambien = AN_PERM_FIELDS.includes(field) ? [...document.querySelectorAll('#newRoleAlsoWrap input:checked')].map(x => x.value).filter(f => f !== field) : [];
+    tambien.forEach(f => { data.settings[f] = data.settings[f] || []; data.settings[f].push(email); });
+    document.querySelectorAll('#newRoleAlsoWrap input').forEach(x => { x.checked = false; });
     setAnunciosPerm(email, AN_PERM_FIELDS.includes(field) && $('newRoleAnChk').checked);
     $('newRoleEmail').value = '';
     $('newRoleAnChk').checked = false;
     $('accAddBlock').classList.add('hidden');
     saveData();
     renderAccessLists();
-    showToast(`Agregado como ${ROLE_LABELS[field]}`);
+    showToast(tambien.length ? `Agregado como Admin — ${accRoleText([field, ...tambien])}` : `Agregado como ${ROLE_LABELS[field]}`);
   }
   $('addRoleBtn').addEventListener('click', addRoleEmail);
   $('newRoleEmail').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addRoleEmail(); } });
-  const updateNewRoleAnWrap = () => $('newRoleAnWrap').classList.toggle('hidden', !AN_PERM_FIELDS.includes($('newRoleSelect').value));
+  const updateNewRoleAnWrap = () => {
+    const f = $('newRoleSelect').value, admin = AN_PERM_FIELDS.includes(f);
+    $('newRoleAnWrap').classList.toggle('hidden', !admin);
+    const w = $('newRoleAlsoWrap');
+    const marcadas = new Set([...w.querySelectorAll('input:checked')].map(x => x.value));
+    w.classList.toggle('hidden', !admin);
+    w.innerHTML = admin ? '<span>También maneja:</span>' + AN_PERM_FIELDS.filter(x => x !== f).map(x => `<label><input type="checkbox" value="${x}"${marcadas.has(x) ? ' checked' : ''}> ${ROLE_SHORT[x]}</label>`).join('') : '';
+  };
   $('newRoleSelect').addEventListener('change', updateNewRoleAnWrap);
   updateNewRoleAnWrap();
   $('accAddToggle').addEventListener('click', () => {
@@ -6652,12 +6721,13 @@
   // ---- Menú de cada persona: rol, anuncios, hermano vinculado y quitar ----
   function openAccMenu(email, picking) {
     accState.menuEmail = email;
+    accState.adminPending = false;
     accState.picking = !!picking;
     renderAccMenu();
     $('accMenuOverlay').classList.remove('hidden');
     if (picking) setTimeout(() => $('accPickSearch') && $('accPickSearch').focus(), 50);
   }
-  function closeAccMenu() { $('accMenuOverlay').classList.add('hidden'); accState.menuEmail = null; accState.picking = false; }
+  function closeAccMenu() { $('accMenuOverlay').classList.add('hidden'); accState.menuEmail = null; accState.picking = false; accState.adminPending = false; }
   function accIsLastSuper(email) { return data.settings.editorEmails.length === 1 && data.settings.editorEmails[0] === email; }
   function renderAccMenu() {
     const email = accState.menuEmail;
@@ -6665,7 +6735,9 @@
     if (!field) { closeAccMenu(); return; }
     const pub = accPubOf(email);
     $('accMenuTitle').textContent = pub ? pub.name : email;
-    $('accMenuSub').textContent = pub ? `${email} · vinculado a ${pub.name}` : `${ROLE_LABELS[field]} · sin hermano vinculado`;
+    const fields = accFieldsOf(email);
+    const esAdmin = fields.some(f => AN_PERM_FIELDS.includes(f));
+    $('accMenuSub').textContent = pub ? `${email} · vinculado a ${pub.name}` : `${esAdmin ? 'Admin — ' + accRoleText(fields) : ROLE_LABELS[field]} · sin hermano vinculado`;
     if (accState.picking) {
       $('accMenuBody').innerHTML = `<p class="hint" style="margin:0 0 8px;">¿A qué hermano corresponde ${escapeHtml(email)}? Así ve sus propias asignaciones en la vista de la congregación.</p>
         <input type="search" id="accPickSearch" class="acc-search" style="margin-top:0;" placeholder="🔍 Buscar hermano" autocomplete="off">
@@ -6674,10 +6746,19 @@
       renderAccPickList();
       return;
     }
-    const roleBtns = ROLE_FIELDS.map(f => `<button type="button" data-acc-role="${f}" class="${f === field ? 'on' : ''}" aria-pressed="${f === field}"><span>${ROLE_LABELS[f]}</span>${f === field ? '<b>✓</b>' : ''}</button>`).join('');
+    // Tipo de acceso (uno solo) y, si es Admin, las áreas que maneja (pueden ser varias).
+    const verAreas = esAdmin || accState.adminPending;
+    const tipo = (f, label, sub, on) => `<button type="button" data-acc-role="${f}" class="${on ? 'on' : ''}" aria-pressed="${on}"><span>${label}${sub ? `<small class="acc-sub">${sub}</small>` : ''}</span>${on ? '<b>✓</b>' : ''}</button>`;
+    const roleBtns = tipo('editorEmails', 'Super Admin', 'Todo, incluido Ajustes y Acceso', field === 'editorEmails' && !accState.adminPending)
+      + tipo('admin', 'Admin', 'Las áreas que marques abajo', verAreas)
+      + tipo('anunciosOnlyEmails', 'Solo anuncios', '', field === 'anunciosOnlyEmails' && !verAreas)
+      + tipo('viewerEmails', 'Solo ver', '', field === 'viewerEmails' && !verAreas);
+    const AREA_DESC = { tecnicoAdminEmails: 'Audio, video, micrófonos, plataforma', acomodadoresAdminEmails: 'Acomodadores de cada reunión', asignacionesAdminEmails: 'Programa de las reuniones y semana especial', territoriosAdminEmails: 'Territorios, grupos y salidas', salonAdminEmails: 'Trabajos del Salón y limpieza' };
+    const areaBtns = verAreas ? `<div class="an-fl">Áreas que maneja <span>· podés marcar varias</span></div><div class="acc-areas">${AN_PERM_FIELDS.map(f => { const on = fields.includes(f); return `<button type="button" data-acc-area="${f}" class="${on ? 'on' : ''}" aria-pressed="${on}"><span class="acc-box" aria-hidden="true">${on ? '✓' : ''}</span><span><b>${ROLE_SHORT[f]}</b><small>${AREA_DESC[f]}</small></span></button>`; }).join('')}</div>
+      <p class="hint" style="margin:6px 0 0;">${esAdmin ? 'Si desmarcás todas las áreas, pasa a "Solo ver".' : 'Marcá al menos un área.'}</p>` : '';
     const item = (k, ic, label, sub, cls) => `<button type="button" class="role-menu-item${cls ? ' ' + cls : ''}" data-accm="${k}"><span class="rmi-ic">${ic}</span><span><b>${label}</b>${sub ? `<small>${sub}</small>` : ''}</span></button>`;
-    $('accMenuBody').innerHTML = `<div class="an-fl" style="margin-top:0;">Rol</div><div class="acc-roles">${roleBtns}</div>
-      ${anPermRowHTML({ email, field })}
+    $('accMenuBody').innerHTML = `<div class="an-fl" style="margin-top:0;">Tipo de acceso</div><div class="acc-roles">${roleBtns}</div>${areaBtns}
+      ${esAdmin ? anPermRowHTML({ email, field: fields.find(f => AN_PERM_FIELDS.includes(f)) }) : anPermRowHTML({ email, field })}
       <div style="margin-top:10px;">
         ${item('send', '📤', 'Mandarle el link por WhatsApp', field === 'viewerEmails' ? 'El de la vista de la congregación' : 'El de la app de asignaciones')}
         ${item('link', '🔗', pub ? 'Cambiar hermano vinculado' : 'Vincular a un hermano', pub ? '' : 'Para que vea sus propias asignaciones')}
@@ -6704,18 +6785,47 @@
     const email = accState.menuEmail;
     const field = accFieldOf(email);
     if (!email || !field) return;
+    const fieldsNow = accFieldsOf(email);
+    const esUltimoSuper = () => currentUser && email === currentUser.email && field === 'editorEmails' && accIsLastSuper(email);
     const roleB = e.target.closest('[data-acc-role]');
     if (roleB) {
       const newField = roleB.dataset.accRole;
-      if (newField === field) return;
-      if (currentUser && email === currentUser.email && field === 'editorEmails' && accIsLastSuper(email)) { showToast('No podés cambiar tu propio rol si sos el único Super Admin'); return; }
-      data.settings[field] = data.settings[field].filter(x => x !== email);
+      // "Admin": se muestran las áreas para marcar; no cambia nada hasta marcar una.
+      if (newField === 'admin') { if (!fieldsNow.some(f => AN_PERM_FIELDS.includes(f))) { accState.adminPending = true; renderAccMenu(); } return; }
+      if (newField === field && fieldsNow.length === 1 && !accState.adminPending) return;
+      if (esUltimoSuper()) { showToast('No podés cambiar tu propio rol si sos el único Super Admin'); return; }
+      accState.adminPending = false;
+      fieldsNow.forEach(f => { data.settings[f] = data.settings[f].filter(x => x !== email); });
       data.settings[newField] = data.settings[newField] || [];
       data.settings[newField].push(email);
       if (!AN_PERM_FIELDS.includes(newField)) setAnunciosPerm(email, false); // el permiso solo se guarda para los roles de admin
       saveData();
       renderAccessLists();
       showToast(`Ahora es ${ROLE_LABELS[newField]}`);
+      return;
+    }
+    const areaB = e.target.closest('[data-acc-area]');
+    if (areaB) {
+      const f = areaB.dataset.accArea;
+      const areas = fieldsNow.filter(x => AN_PERM_FIELDS.includes(x));
+      if (areas.includes(f)) {
+        data.settings[f] = data.settings[f].filter(x => x !== email);
+        if (areas.length === 1) {   // era su única área: queda en "Solo ver"
+          data.settings.viewerEmails = data.settings.viewerEmails || [];
+          if (!data.settings.viewerEmails.includes(email)) data.settings.viewerEmails.push(email);
+          setAnunciosPerm(email, false);
+          showToast('Sin áreas: ahora es Solo ver');
+        } else showToast(`Ya no maneja ${ROLE_SHORT[f]}`);
+      } else {
+        if (esUltimoSuper()) { showToast('No podés cambiar tu propio rol si sos el único Super Admin'); return; }
+        fieldsNow.filter(x => !AN_PERM_FIELDS.includes(x)).forEach(x => { data.settings[x] = data.settings[x].filter(y => y !== email); });
+        data.settings[f] = data.settings[f] || [];
+        data.settings[f].push(email);
+        accState.adminPending = false;
+        showToast(`Ahora también maneja ${ROLE_SHORT[f]}`.replace('también ', areas.length ? 'también ' : ''));
+      }
+      saveData();
+      renderAccessLists();
       return;
     }
     const sw = e.target.closest('[data-an-perm]');
@@ -6753,15 +6863,15 @@
     if (k === 'remove') {
       if (currentUser && email === currentUser.email && field === 'editorEmails' && accIsLastSuper(email)) { showToast('No podés sacarte a vos mismo si sos el único Super Admin'); return; }
       const hadPerm = (data.settings.anunciosEmails || []).includes(email);
-      data.settings[field] = data.settings[field].filter(x => x !== email);
+      const teniaFields = fieldsNow.slice();
+      teniaFields.forEach(f => { data.settings[f] = data.settings[f].filter(x => x !== email); });
       setAnunciosPerm(email, false);
       closeAccMenu();
       saveData();
       renderAccessLists();
       showToast(`Se quitó el acceso a ${email}`, () => {
         if (accFieldOf(email)) return;
-        data.settings[field] = data.settings[field] || [];
-        data.settings[field].push(email);
+        teniaFields.forEach(f => { data.settings[f] = data.settings[f] || []; data.settings[f].push(email); });
         if (hadPerm) setAnunciosPerm(email, true);
         saveData();
         renderAccessLists();

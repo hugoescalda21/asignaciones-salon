@@ -750,4 +750,19 @@ t('restaurar: no manda avisos de "te asignaron"', () => {
   });
 }
 
+// ---------- Un admin de varias áreas (guardRoles) ----------
+{
+  const L = require('./lib');
+  const st = { editorEmails: ['hugo@x.com'], acomodadoresAdminEmails: ['m@x.com'], asignacionesAdminEmails: ['m@x.com'] };
+  t('varias áreas: roleAreasFor devuelve las dos', () => {
+    assert.deepStrictEqual(L.roleAreasFor(st, 'm@x.com').sort(), ['acomodadores', 'asignaciones']);
+  });
+  t('varias áreas: puede cambiar acomodadores y programa, no el resto del Equipo técnico', () => {
+    const M = '2026-09-21';
+    const areas = L.roleAreasFor(st, 'm@x.com');
+    assert.strictEqual(L.disallowedWeekChanges({}, { [M]: { semana: { roles: { usher1: 'p1' }, program: { presidente: 'p2' } } } }, areas).length, 0);
+    assert.strictEqual(L.disallowedWeekChanges({}, { [M]: { semana: { roles: { sonido: 'p3' } } } }, areas).length, 1);
+  });
+}
+
 console.log('\n' + passed + ' pruebas OK' + (process.exitCode ? ' — HAY FALLAS' : ''));

@@ -6,6 +6,14 @@ actualización, revisá primero qué se agregó en la versión más reciente.
 
 ---
 
+## Un mismo hermano admin de varias áreas — 20 dic 2026 (caché asignaciones-salon-v69)
+
+- En **Ajustes → Acceso**, el menú de cada persona ahora tiene **Tipo de acceso** (Super Admin, Admin, Solo anuncios, Solo ver) y, si es Admin, **Áreas que maneja**, donde se pueden marcar varias: Equipo técnico, Acomodadores, Asignaciones, Territorios y Mantenimiento. Si se desmarcan todas, pasa a "Solo ver". "Quitar acceso" lo saca de todas (y "Deshacer" lo devuelve a todas).
+- En la lista de Acceso aparece una sola vez, con sus áreas: "Acomodadores + Asignaciones". Al agregar a alguien como admin, "También maneja" permite sumar otras áreas de entrada.
+- En la app ve y edita lo de todas sus áreas: por ejemplo, con Acomodadores y Asignaciones tiene las dos subpestañas (la de los puestos se llama "Acomodadores"), puede cargar la Semana especial, y su Panel junta lo que falta de las dos ("Acomodadores y Programa"). Con Territorios y Mantenimiento, ve esas dos pestañas y no Programa. La bienvenida resume sus áreas.
+- Los que tienen una sola área siguen exactamente igual. El servidor ya revisaba cada área por separado (reglas de Firestore y control de permisos), así que la seguridad no cambia.
+- Pruebas: `tests/editor/37-varias-areas.test.js` (28) y 2 de las funciones; `10-acceso` actualizada al menú nuevo.
+
 ## Cambio de día u horario a partir de una fecha — 20 dic 2026 (caché asignaciones-salon-v68 y ver-salon-v54)
 
 - En **Ajustes → Congregación**, debajo del día y la hora de las reuniones, **"📅 Programar un cambio de día u horario"**: se elige *a partir de qué fecha* y el día y la hora nuevos de cada reunión (por ejemplo, el fin de semana pasa del sábado 18:30 al domingo 09:30 desde el 1 de enero). La ventana muestra cuál es la última reunión con el horario de ahora y la primera con el nuevo.

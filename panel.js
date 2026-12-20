@@ -90,6 +90,12 @@
     if (r === 'asignaciones') return { reu: 'prog' };
     if (r === 'territorios') return { terr: true };
     if (r === 'salon') return { sal: true };
+    // Varias áreas: junta lo de cada una ('ambos' = puestos del Equipo técnico / acomodadores y partes del programa).
+    if (r === 'multi' && typeof userAreas === 'function') {
+      const a = userAreas();
+      const tec = a.includes('tecnico') || a.includes('acomodadores'), prog = a.includes('asignaciones');
+      return { reu: tec && prog ? 'ambos' : tec ? 'tec' : prog ? 'prog' : null, terr: a.includes('territorios'), sal: a.includes('salon') };
+    }
     return null;
   }
   const puedeVer = () => !!(alcance() && typeof currentUser !== 'undefined' && currentUser);
@@ -123,8 +129,8 @@
     for (let i = 0, m = mondayOf(today); i < 4; i++, m = shiftDate(m, 7)) {
       const tipos = ['semana', 'finde'].filter(t => !(typeof reunionDe === 'function' && reunionDe(m, t).sin)).map(t => ({ t, fecha: dateForType(m, t) })).filter(x => x.fecha >= today || i > 0);
       const vacia = semanaVacia(m);
-      const prog = (alcance() || {}).reu === 'prog';
-      const faltan = vacia ? [] : tipos.map(x => ({ ...x, roles: prog ? faltanPartes(m, x.t) : faltanRoles(m, x.t) })).filter(x => x.roles.length);
+      const reu = (alcance() || {}).reu;
+      const faltan = vacia ? [] : tipos.map(x => ({ ...x, roles: reu === 'prog' ? faltanPartes(m, x.t) : reu === 'ambos' ? faltanRoles(m, x.t).concat(faltanPartes(m, x.t)) : faltanRoles(m, x.t) })).filter(x => x.roles.length);
       out.push({ monday: m, tipos, vacia, faltan, nFaltan: faltan.reduce((n, x) => n + x.roles.length, 0) });
     }
     return out;
@@ -190,7 +196,7 @@
       const cuando = dd === 0 ? ' (hoy)' : dd === 1 ? ' (mañana)' : '';
       const nom = x.roles.map(r => r.label.replace('Micrófono de pasillo', 'Micrófono').replace('Acomodador de plataforma', 'Plataforma')).join(', ');
       urg.push(item(A.reu === 'prog' ? '📖' : '🎤', dd <= 3 ? 'r' : 'y', `${esc(fmtCorto(x.fecha).replace(/^./, c => c.toUpperCase()))}${cuando}: ${x.roles.length === 1 ? 'falta' : 'faltan'} ${esc(nom)}`, x.t === 'finde' ? 'Reunión del fin de semana' : 'Reunión entre semana',
-        (A.reu === 'tec' ? go('sugerir', '✨ Sugerir', ` data-m="${w.monday}" data-t="${x.t}"`, true) : '') + go('asignar', 'Asignar ›', ` data-m="${w.monday}" data-t="${x.t}"`)));
+        (A.reu === 'tec' || A.reu === 'ambos' ? go('sugerir', '✨ Sugerir', ` data-m="${w.monday}" data-t="${x.t}"`, true) : '') + go('asignar', 'Asignar ›', ` data-m="${w.monday}" data-t="${x.t}"`)));
     }));
     if (reqs.length) urg.push(item('🙋', 'y', `${reqs.length} ${reqs.length === 1 ? 'solicitud de acceso esperando' : 'solicitudes de acceso esperando'}`, esc(reqs.slice(0, 3).map(r => r.name).join(' · ')), go('solicitudes', 'Revisar ›')));
     if (terr && terr.terminados.length) urg.push(item('🗺', 'y', `${terr.terminados.length} ${terr.terminados.length === 1 ? 'aviso' : 'avisos'} de "Lo terminé" para confirmar`, esc(terr.terminados.slice(0, 2).map(t => `Territorio ${t.num}${t.nombre ? ' · ' + t.nombre : ''}${t.quien ? ' · ' + t.quien : ''}`).join(' — ')), go('terminados', 'Confirmar ›')));
@@ -214,7 +220,9 @@
       return `<button type="button" class="${cls}" data-pn="semana" data-m="${w.monday}">Sem. ${fmtSem(w.monday)}<b>${txt}</b>${w.tipos.map(x => fmtCorto(x.fecha)).join(' · ')}</button>`;
     }).join('');
     const anuncios = (data.anuncios || []).filter(a => !(a.expiresIso && new Date(a.expiresIso).getTime() < Date.now())).length;
-    const titReu = A.super ? 'Reuniones' : A.reu === 'prog' ? 'Programa' : (typeof currentUserRole !== 'undefined' && currentUserRole === 'acomodadores') ? 'Acomodadores' : 'Equipo técnico';
+    const soloAcom = typeof tieneArea === 'function' ? tieneArea('acomodadores') && !tieneArea('tecnico') : (typeof currentUserRole !== 'undefined' && currentUserRole === 'acomodadores');
+    const titTec = soloAcom ? 'Acomodadores' : 'Equipo técnico';
+    const titReu = A.super ? 'Reuniones' : A.reu === 'prog' ? 'Programa' : A.reu === 'ambos' ? titTec + ' y Programa' : titTec;
     html += `<div class="pn-grid${A.super ? '' : ' pn-solo'}">`;
     if (A.reu) html += `<div class="pn-c w2"><h4>${titReu} · próximas 4 semanas ${go('programa', 'Programa ›')}</h4><div class="pn-wk">${wk}</div>${A.super ? `<div class="pn-row" style="margin-top:8px"><span>Anuncios vigentes</span><b>${anuncios}</b></div>` : ''}</div>`;
     // Hermanos y acceso (solo el Super Admin)
