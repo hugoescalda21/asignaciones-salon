@@ -200,6 +200,28 @@ const isoDay = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate
   }
 
   // =====================================================================
+  section('4b) Cambio de día u horario a partir de una fecha');
+  {
+    const ctx = calCtx({});
+    Object.assign(ctx.data.settings, { weekdayFinde: 6, meetingTimeFinde: '18:30', cambiosHorario: [{ id: 'c1', desde: '2027-01-01', finde: { dia: 0, hora: '09:30' } }] });
+    const r = (m, t) => vm.runInContext(`reunionDe('${m}', '${t}')`, ctx);
+    check('hasta el 26/12 la reunión del fin de semana sigue el sábado a las 18:30', r('2026-12-21', 'finde').fecha === '2026-12-26' && r('2026-12-21', 'finde').hora === '18:30');
+    check('desde enero pasa al domingo a las 09:30', r('2026-12-28', 'finde').fecha === '2027-01-03' && r('2027-01-04', 'finde').fecha === '2027-01-10' && r('2027-01-04', 'finde').hora === '09:30');
+    check('la de entre semana no cambia', r('2026-12-28', 'semana').fecha === '2026-12-31' && r('2026-12-28', 'semana').hora === '19:30');
+    check('no se marca como "movida" (no es una semana especial)', r('2026-12-28', 'finde').movida === false);
+    check('el recordatorio "unas horas antes" usa la hora nueva', vm.runInContext(`meetingTimeOf('finde', '2027-01-10')`, ctx) === '09:30');
+    check('la primera semana con el horario nuevo lleva la marca', /HORARIO NUEVO/.test(vm.runInContext(`espTagHTML('2026-12-28')`, ctx)) && !/HORARIO NUEVO/.test(vm.runInContext(`espTagHTML('2027-01-04')`, ctx)));
+    const hoy = vm.runInContext('localIso(new Date())', ctx);
+    const desde = vm.runInContext(`addDaysIso('${hoy}', 5)`, ctx);
+    ctx.window = { SalonCore: require('../salon-core.js') };
+    ctx.data.settings.cambiosHorario = [{ id: 'c2', desde, finde: { dia: (Number(ctx.data.settings.weekdayFinde) + 1) % 7, hora: '09:30' } }];
+    vm.runInContext('renderEspBannerV();', ctx);
+    check('cartel en Inicio: "cambia el horario" unos días antes', /cambia el horario/.test(ctx.$('espBannerV').innerHTML) && /09:30/.test(ctx.$('espBannerV').innerHTML), ctx.$('espBannerV').innerHTML);
+    ctx.data.settings.cambiosHorario[0].aviso = false;
+    vm.runInContext('renderEspBannerV();', ctx);
+    check('sin "Avisar a los hermanos", no hay cartel', !/cambia el horario/.test(ctx.$('espBannerV').innerHTML));
+  }
+
   section('5) Inicio y Anuncios');
   {
     const today = new Date();

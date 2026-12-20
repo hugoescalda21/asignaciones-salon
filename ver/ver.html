@@ -918,18 +918,46 @@
     return e && ESPECIAL_TIPOS[e.tipo] ? e : null;
   }
   function addDaysIso(iso, n) { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+  /* Cambio de día u horario a partir de una fecha (Ajustes → Congregación en el editor):
+     settings.cambiosHorario = [{ id, desde, semana: { dia, hora }, finde: { dia, hora }, aviso }]
+     (la misma cuenta que salon-core.js → horarioDe). */
+  function cambiosHorarioDe(s) {
+    return (Array.isArray(s && s.cambiosHorario) ? s.cambiosHorario : [])
+      .filter(c => c && /^\d{4}-\d{2}-\d{2}$/.test(c.desde || '')).slice().sort((a, b) => (a.desde < b.desde ? -1 : a.desde > b.desde ? 1 : 0));
+  }
+  function horarioDe(settings, monday, type) {
+    const s = settings || {};
+    const k = type === 'finde' ? 'finde' : 'semana';
+    let dia = Number(k === 'finde' ? (s.weekdayFinde != null ? s.weekdayFinde : 0) : (s.weekdaySemana != null ? s.weekdaySemana : 4));
+    let hora = (k === 'finde' ? s.meetingTimeFinde : s.meetingTimeSemana) || '';
+    let cambio = null;
+    cambiosHorarioDe(s).forEach(c => {
+      const x = c[k] || {};
+      const d = x.dia != null && x.dia !== '' && !isNaN(Number(x.dia)) && Number(x.dia) >= 0 && Number(x.dia) <= 6 ? Number(x.dia) : dia;
+      const h = /^\d{2}:\d{2}$/.test(x.hora || '') ? x.hora : hora;
+      if (d === dia && h === hora) return;
+      if (addDaysIso(monday, (d + 6) % 7) < c.desde) return;
+      dia = d; hora = h; cambio = c;
+    });
+    return { dia, hora, cambio };
+  }
   function reunionDe(monday, type, settings) {
     const s = settings || (data && data.settings) || {};
     const k = type === 'finde' ? 'finde' : 'semana';
-    const base = Number(k === 'finde' ? (s.weekdayFinde != null ? s.weekdayFinde : 0) : (s.weekdaySemana != null ? s.weekdaySemana : 4));
+    const hb = horarioDe(s, monday, k);   // día y hora de esa semana, con un cambio programado si ya empezó
+    const base = hb.dia;
     const e = especialDe(monday);
     const x = (e && e[k]) || {};
     const dow = x.dia != null && x.dia !== '' && !isNaN(Number(x.dia)) ? Number(x.dia) : base;
-    const hora = (x.hora && /^\d{2}:\d{2}$/.test(x.hora) ? x.hora : '') || (k === 'finde' ? s.meetingTimeFinde : s.meetingTimeSemana) || '';
-    return { fecha: addDaysIso(monday, (dow + 6) % 7), hora, sin: !!(e && (k === 'finde' ? e.sinFinde : e.sinSemana)), especial: e, visita: !!(e && e.tipo === 'visita'), movida: dow !== base, fechaNormal: addDaysIso(monday, (base + 6) % 7) };
+    const hora = (x.hora && /^\d{2}:\d{2}$/.test(x.hora) ? x.hora : '') || hb.hora || '';
+    return { fecha: addDaysIso(monday, (dow + 6) % 7), hora, sin: !!(e && (k === 'finde' ? e.sinFinde : e.sinSemana)), especial: e, visita: !!(e && e.tipo === 'visita'), movida: dow !== base, fechaNormal: addDaysIso(monday, (base + 6) % 7), horarioNuevo: hb.cambio };
+  }
+  // Semana con la primera reunión de un horario nuevo (para marcarla).
+  function semanaHorarioNuevo(monday) {
+    return ['semana', 'finde'].some(t => { const c = reunionDe(monday, t).horarioNuevo; return !!c && reunionDe(addDaysIso(monday, -7), t).horarioNuevo !== c; });
   }
   const sinReunion = (monday, type) => reunionDe(monday, type).sin;
-  const espTagHTML = (monday) => { const e = especialDe(monday); return e ? `<span class="esp-tag">${ESPECIAL_TIPOS[e.tipo].icon} ${ESPECIAL_TIPOS[e.tipo].tag}</span>` : ''; };
+  const espTagHTML = (monday) => { const e = especialDe(monday); return e ? `<span class="esp-tag">${ESPECIAL_TIPOS[e.tipo].icon} ${ESPECIAL_TIPOS[e.tipo].tag}</span>` : semanaHorarioNuevo(monday) ? '<span class="esp-tag">📅 HORARIO NUEVO</span>' : ''; };
   function dateForType(monday, type, settings) { return reunionDe(monday, type, settings).fecha; }
   function formatDate(iso) {
     const d = new Date(iso + 'T00:00:00');
@@ -2557,7 +2585,21 @@
     const m0 = mondayOf(today);
     const diaLargo = (iso) => { const { dayName, day } = formatDate(iso); return `${dayName.toLowerCase()} ${day}`; };
     const mon = [m0, addDaysIso(m0, 7)].find(m => especialDe(m) && ['semana', 'finde'].some(t => reunionDe(m, t).fecha >= today || reunionDe(m, t).fechaNormal >= today));
-    if (!mon) { el.classList.add('hidden'); el.innerHTML = ''; return; }
+    if (!mon) {
+      // Sin semana especial: un cambio de día u horario que empieza pronto (desde 3 semanas antes hasta la primera reunión nueva).
+      const SC = typeof window !== 'undefined' ? window.SalonCore : null;
+      const st = data.settings || {};
+      const cam = SC && SC.resumenCambio ? cambiosHorarioDe(st).filter(c => c.aviso !== false).map(c => ({ c, res: SC.resumenCambio(st, c) })).filter(x => x.res.length)
+        .map(x => Object.assign(x, { primera: x.res.map(r => r.despues.fecha).sort()[0] })).find(x => x.primera >= today && addDaysIso(x.primera, -21) <= today) : null;
+      if (!cam) { el.classList.add('hidden'); el.innerHTML = ''; return; }
+      const DN = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+      const plural = (d) => DN[d].endsWith('s') ? DN[d] : DN[d] + 's';
+      const partes = cam.res.map(r => `la reunión ${r.t === 'finde' ? 'del fin de semana' : 'de entre semana'} pasa a los <b>${plural(r.despues.dia)}${r.despues.hora ? ' a las ' + r.despues.hora : ''}</b> (la primera es el ${diaLargo(r.despues.fecha)})`);
+      const mes = new Date(cam.c.desde + 'T12:00:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'long' });
+      el.classList.remove('hidden');
+      el.innerHTML = `<div class="esp-ban"><span class="ic">📅</span><span class="tx"><b>Desde el ${escapeHtml(mes)} cambia el horario</b>${partes.join('; ').replace(/^./, c => c.toUpperCase())}.</span></div>`;
+      return;
+    }
     const e = especialDe(mon), T = ESPECIAL_TIPOS[e.tipo];
     const cuando = mon === m0 ? 'Esta semana' : 'La semana que viene';
     const s = data.settings || {};
@@ -2565,7 +2607,7 @@
     ['semana', 'finde'].forEach(t => {
       const r = reunionDe(mon, t);
       const nom = t === 'finde' ? 'del fin de semana' : 'de entre semana';
-      const normalHora = (t === 'finde' ? s.meetingTimeFinde : s.meetingTimeSemana) || '';
+      const normalHora = horarioDe(s, mon, t).hora || '';
       if (r.sin) out.push(`no hay reunión ${nom}`);
       else if (r.movida) out.push(`la reunión ${nom} es el <b>${diaLargo(r.fecha)}${r.hora ? ' a las ' + r.hora : ''}</b>, no el ${diaLargo(r.fechaNormal).split(' ')[0]}`);
       else if (r.hora && r.hora !== normalHora) out.push(`la reunión ${nom} es a las <b>${r.hora}</b>`);

@@ -698,4 +698,56 @@ t('restaurar: no manda avisos de "te asignaron"', () => {
   });
 }
 
+// ---------- Cambio de día u horario a partir de una fecha (Ajustes) ----------
+{
+  const L = require('./lib'), SC = require('./salon-core');
+  const st = { weekdaySemana: 4, weekdayFinde: 6, meetingTimeSemana: '20:00', meetingTimeFinde: '18:30',
+    cambiosHorario: [{ id: 'c1', desde: '2027-01-01', finde: { dia: 0, hora: '09:30' }, aviso: true }] };
+  t('cambio de horario: hasta el 26/12 sábado 18:30, desde el 3/1 domingo 09:30', () => {
+    assert.strictEqual(L.meetingDateFor('2026-12-21', 'finde', st), '2026-12-26');
+    assert.strictEqual(L.meetingTimeFor('finde', st, null, '2026-12-21'), 18 * 60 + 30);
+    assert.strictEqual(L.meetingDateFor('2026-12-28', 'finde', st), '2027-01-03');
+    assert.strictEqual(L.meetingTimeFor('finde', st, null, '2026-12-28'), 9 * 60 + 30);
+    assert.strictEqual(L.meetingDateFor('2026-12-28', 'finde', st, {}), '2027-01-03');
+    assert.strictEqual(L.meetingTimeFor('finde', st, {}, '2027-02-01'), 9 * 60 + 30);
+    assert.strictEqual(L.meetingDateFor('2026-12-28', 'semana', st), '2026-12-31');
+    assert.strictEqual(L.meetingTimeFor('semana', st, {}, '2027-01-04'), 20 * 60);
+  });
+  t('cambio de horario: el historial de antes no se mueve y la limpieza sigue al día nuevo', () => {
+    assert.strictEqual(SC.reunionDe({}, '2026-10-05', 'finde', st).fecha, '2026-10-10');
+    assert.strictEqual(SC.reunionDe({}, '2026-12-28', 'finde', st).movida, false);
+    assert.ok(SC.reunionDe({}, '2026-12-28', 'finde', st).horarioNuevo);
+    assert.strictEqual(SC.reunionDe({}, '2026-12-21', 'finde', st).horarioNuevo, null);
+    assert.deepStrictEqual(SC.diasLimpieza({ modo: 'reunion' }, '2026-12-28', st), ['2026-12-31', '2027-01-03']);
+    assert.deepStrictEqual(SC.diasLimpieza({ modo: 'reunion' }, '2026-12-21', st), ['2026-12-24', '2026-12-26']);
+    const ext = L.limpiezaExterna({}, {}, st, 'SA', '2026-12-20');
+    assert.deepStrictEqual(SC.diasLimpieza({ modo: 'reunion' }, '2026-12-28', ext.settings), ['2026-12-31', '2027-01-03']);
+  });
+  t('cambio de horario: resumen (última con el viejo, primera con el nuevo)', () => {
+    assert.deepStrictEqual(SC.resumenCambio(st, st.cambiosHorario[0]),
+      [{ t: 'finde', antes: { dia: 6, hora: '18:30', ultima: '2026-12-26' }, despues: { fecha: '2027-01-03', dia: 0, hora: '09:30' } }]);
+  });
+  t('cambio de horario: una semana especial encima sigue funcionando', () => {
+    const weeks = { '2027-01-11': { especial: { tipo: 'cambio', finde: { dia: 6 } } } };
+    const r = SC.reunionDe(weeks, '2027-01-11', 'finde', st);
+    assert.strictEqual(r.fecha, '2027-01-16'); assert.strictEqual(r.movida, true); assert.strictEqual(r.fechaNormal, '2027-01-17'); assert.strictEqual(r.hora, '09:30');
+    assert.strictEqual(L.avisoEspecial({ settings: st, weeks }, '2027-01-13').body.includes('sábado 16'), true);
+  });
+  t('cambio de horario: aviso a todos 3 días antes del primer domingo (y solo ese día)', () => {
+    const cong = { settings: st, weeks: {} };
+    assert.strictEqual(L.avisoCambioHorario(cong, '2026-12-30'), null);
+    const a = L.avisoCambioHorario(cong, '2026-12-31');
+    assert.ok(a && a.title === 'Cambia el horario de la reunión', JSON.stringify(a));
+    assert.strictEqual(a.body, 'Desde el domingo 3, la reunión del fin de semana es los domingos a las 09:30.');
+    assert.strictEqual(a.dateIso, '2027-01-03');
+    assert.strictEqual(L.avisoCambioHorario(cong, '2027-01-01'), null);
+    assert.strictEqual(L.avisoCambioHorario({ settings: Object.assign({}, st, { cambiosHorario: [Object.assign({}, st.cambiosHorario[0], { aviso: false })] }) }, '2026-12-31'), null);
+  });
+  t('sin cambios programados, todo como antes', () => {
+    const s0 = { weekdaySemana: 4, weekdayFinde: 0, meetingTimeSemana: '19:30', meetingTimeFinde: '10:00' };
+    assert.deepStrictEqual(SC.horarioDe(s0, '2027-01-04', 'finde'), { dia: 0, hora: '10:00', cambio: null });
+    assert.strictEqual(L.avisoCambioHorario({ settings: s0 }, '2026-12-31'), null);
+  });
+}
+
 console.log('\n' + passed + ' pruebas OK' + (process.exitCode ? ' — HAY FALLAS' : ''));

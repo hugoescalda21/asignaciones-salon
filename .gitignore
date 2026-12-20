@@ -9,3 +9,6 @@ Thumbs.db
 
 # Archivos de la PPAM (otro proyecto), apartados para mover
 PPAM - mover a otro proyecto/
+
+# Copias de seguridad locales antes de cada cambio
+.tmp/

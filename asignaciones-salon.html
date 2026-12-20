@@ -842,6 +842,15 @@
   .esp-ban { display: flex; gap: 10px; align-items: center; background: color-mix(in srgb, #7C3AED 10%, var(--surface)); border: 1.5px solid color-mix(in srgb, #7C3AED 35%, transparent); border-radius: 14px; padding: 10px 12px; margin: 0 0 12px; font-size: 13px; line-height: 1.4; color: var(--ink); }
   .esp-ban .ic { font-size: 22px; } .esp-ban > span.tx { flex: 1; min-width: 0; } .esp-ban .tx > b:first-child { display: block; font-size: 14px; }
   .esp-ban button { border: none; background: #6D28D9; color: #fff; font: inherit; font-weight: 800; font-size: 12.5px; border-radius: 12px; padding: 7px 11px; cursor: pointer; }
+  .hc-box { border: 1.5px solid color-mix(in srgb, #7C3AED 40%, var(--line)); background: color-mix(in srgb, #7C3AED 6%, transparent); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; }
+  .hc-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; font-size: 14px; }
+  .hc-chip { font-size: 11px; font-weight: 800; color: var(--esp); background: color-mix(in srgb, #7C3AED 12%, transparent); padding: 2px 8px; border-radius: 99px; white-space: nowrap; }
+  .hc-row { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; padding: 5px 0; border-top: 1px dashed var(--line); }
+  .hc-row em { font-style: normal; color: var(--ink-faint); font-size: 12px; margin-left: 4px; } .hc-row s { color: var(--ink-faint); }
+  .hc-btns { display: flex; gap: 8px; margin-top: 10px; }
+  .hc-add { display: block; border: none; background: none; color: var(--esp); font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; padding: 2px 0; }
+  .hc-sum { margin-top: 14px; font-size: 13px; line-height: 1.6; background: var(--bg); border-radius: 10px; padding: 10px 12px; }
+  .hc-check { display: flex; gap: 8px; align-items: center; font-size: 13px; margin-top: 12px; }
   .esp-add { display: block; margin: -4px 2px 12px auto; border: none; background: none; color: var(--esp); font: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer; padding: 2px 0; }
   .esp-card { border: 1.5px dashed color-mix(in srgb, #7C3AED 45%, transparent); background: color-mix(in srgb, #7C3AED 6%, transparent); border-radius: 12px; padding: 10px 12px; margin: 8px 0; font-size: 13px; line-height: 1.45; }
   .esp-card b { display: block; font-size: 14px; } .esp-card small { color: var(--esp); font-weight: 800; }
@@ -1550,6 +1559,7 @@
         <div class="field"><label>Hora — Fin de semana</label><input type="time" id="meetingTimeFindeInput"></div>
       </div>
       <p class="hint" style="margin-top:6px;">Opcional. Se usa para los recordatorios "unas horas antes" y para que las asignaciones en el calendario salgan con horario. Si lo dejás vacío, todo sigue como antes.</p>
+      <div id="horarioCambiosBox" style="margin-top:14px;"></div>
       <div class="toggle-row" style="margin-top:14px; padding-top:14px; border-top:1px solid var(--line);">
         <div>
           <p>Usar sala auxiliar</p>
@@ -2192,15 +2202,44 @@
     return e && ESPECIAL_TIPOS[e.tipo] ? e : null;
   }
   function addDaysIso(iso, n) { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+  /* Cambio de día u horario a partir de una fecha (Ajustes → Congregación):
+     settings.cambiosHorario = [{ id, desde, semana: { dia, hora }, finde: { dia, hora }, aviso }]
+     (la misma cuenta que salon-core.js → horarioDe, para la vista y las funciones). */
+  function cambiosHorarioDe(s) {
+    return (Array.isArray(s && s.cambiosHorario) ? s.cambiosHorario : [])
+      .filter(c => c && /^\d{4}-\d{2}-\d{2}$/.test(c.desde || '')).slice().sort((a, b) => (a.desde < b.desde ? -1 : a.desde > b.desde ? 1 : 0));
+  }
+  function horarioDe(settings, monday, type) {
+    const s = settings || {};
+    const k = type === 'finde' ? 'finde' : 'semana';
+    let dia = Number(k === 'finde' ? (s.weekdayFinde != null ? s.weekdayFinde : 0) : (s.weekdaySemana != null ? s.weekdaySemana : 4));
+    let hora = (k === 'finde' ? s.meetingTimeFinde : s.meetingTimeSemana) || '';
+    let cambio = null;
+    cambiosHorarioDe(s).forEach(c => {
+      const x = c[k] || {};
+      const d = x.dia != null && x.dia !== '' && !isNaN(Number(x.dia)) && Number(x.dia) >= 0 && Number(x.dia) <= 6 ? Number(x.dia) : dia;
+      const h = /^\d{2}:\d{2}$/.test(x.hora || '') ? x.hora : hora;
+      if (d === dia && h === hora) return;
+      if (addDaysIso(monday, (d + 6) % 7) < c.desde) return;
+      dia = d; hora = h; cambio = c;
+    });
+    return { dia, hora, cambio };
+  }
   function reunionDe(monday, type) {
     const s = data.settings || {};
     const k = type === 'finde' ? 'finde' : 'semana';
-    const base = Number(k === 'finde' ? (s.weekdayFinde != null ? s.weekdayFinde : 0) : (s.weekdaySemana != null ? s.weekdaySemana : 4));
+    const hb = horarioDe(s, monday, k);   // día y hora de esa semana, con un cambio programado si ya empezó
+    const base = hb.dia;
     const e = especialDe(monday);
     const x = (e && e[k]) || {};
     const dow = x.dia != null && x.dia !== '' && !isNaN(Number(x.dia)) ? Number(x.dia) : base;
-    const hora = (x.hora && /^\d{2}:\d{2}$/.test(x.hora) ? x.hora : '') || (k === 'finde' ? s.meetingTimeFinde : s.meetingTimeSemana) || '';
-    return { fecha: addDaysIso(monday, (dow + 6) % 7), hora, sin: !!(e && (k === 'finde' ? e.sinFinde : e.sinSemana)), especial: e, visita: !!(e && e.tipo === 'visita'), movida: dow !== base, fechaNormal: addDaysIso(monday, (base + 6) % 7) };
+    const hora = (x.hora && /^\d{2}:\d{2}$/.test(x.hora) ? x.hora : '') || hb.hora || '';
+    return { fecha: addDaysIso(monday, (dow + 6) % 7), hora, sin: !!(e && (k === 'finde' ? e.sinFinde : e.sinSemana)), especial: e, visita: !!(e && e.tipo === 'visita'), movida: dow !== base, fechaNormal: addDaysIso(monday, (base + 6) % 7), horarioNuevo: hb.cambio };
+  }
+  // Primera reunión con un horario nuevo (para marcarla en la tira y el calendario).
+  function primeraHorarioNuevo(monday, type) {
+    const c = reunionDe(monday, type).horarioNuevo;
+    return !!c && reunionDe(addDaysIso(monday, -7), type).horarioNuevo !== c;
   }
   function dateForType(monday, type) { return reunionDe(monday, type).fecha; }
   function horaDe(monday, type) { return reunionDe(monday, type).hora; }
@@ -3137,7 +3176,7 @@
       const isNext = next && next.date === x.date;
       return `<button type="button" role="tab" aria-selected="${active}" class="ms-item${x.type === 'finde' ? ' finde' : ''}${active ? ' active' : ''}${x.date < today ? ' past' : ''}" data-ms-date="${x.date}" data-ms-type="${x.type}" aria-label="${dayName} ${day}, ${x.type === 'finde' ? 'fin de semana' : 'entre semana'}: ${statusText(s)}">
         ${isNext ? '<span class="ms-next">PRÓXIMA</span>' : ''}
-        <span class="ms-dw">${dayName.slice(0, 3)}</span><span class="ms-dn">${day}</span><span class="ms-ty">${x.type === 'finde' ? 'Finde' : 'Semana'}${x.esp ? `<span class="ms-esp">${ESPECIAL_TIPOS[x.esp.tipo].icon} ${ESPECIAL_TIPOS[x.esp.tipo].tag}</span>` : ''}</span>
+        <span class="ms-dw">${dayName.slice(0, 3)}</span><span class="ms-dn">${day}</span><span class="ms-ty">${x.type === 'finde' ? 'Finde' : 'Semana'}${x.esp ? `<span class="ms-esp">${ESPECIAL_TIPOS[x.esp.tipo].icon} ${ESPECIAL_TIPOS[x.esp.tipo].tag}</span>` : primeraHorarioNuevo(x.monday, x.type) ? '<span class="ms-esp">📅 NUEVO</span>' : ''}</span>
         <span class="ms-st ${s.kind}">${statusText(s)}</span>
       </button>`;
     }).join('');
@@ -3161,7 +3200,7 @@
     ['semana', 'finde'].forEach(t => {
       const r = reunionDe(monday, t);
       const nom = t === 'finde' ? 'del fin de semana' : 'de entre semana';
-      const normalHora = (t === 'finde' ? data.settings.meetingTimeFinde : data.settings.meetingTimeSemana) || '';
+      const normalHora = horarioDe(data.settings, monday, t).hora || '';
       if (r.sin) out.push(`no hay reunión ${nom}`);
       else if (r.movida) out.push(`la reunión ${nom} es el <b>${diaLargo(r.fecha)}${r.hora ? ' a las ' + r.hora : ''}</b> (en vez del ${diaLargo(r.fechaNormal)})`);
       else if (r.hora && r.hora !== normalHora) out.push(`la reunión ${nom} es a las <b>${r.hora}</b>`);
@@ -3182,7 +3221,8 @@
   function openEspecial(monday) {
     const prev = especialDe(monday);
     const st = data.settings;
-    const baseS = Number(st.weekdaySemana != null ? st.weekdaySemana : 4), baseF = Number(st.weekdayFinde != null ? st.weekdayFinde : 0);
+    const hbS = horarioDe(st, monday, 'semana'), hbF = horarioDe(st, monday, 'finde');   // con un cambio de horario programado, si ya empezó
+    const baseS = hbS.dia, baseF = hbF.dia;
     const dias = Array.from({ length: 7 }, (_, i) => addDaysIso(monday, i));   // lunes … domingo
     const dowOf = (iso) => new Date(iso + 'T12:00:00').getDay();
     const DEF = {
@@ -3223,8 +3263,8 @@
       const f = from || {};
       q('espSemDia').value = f.sinSemana ? 'no' : String(f.semana && f.semana.dia != null ? f.semana.dia : d.sinSemana ? 'no' : d.semana);
       q('espFinDia').value = f.sinFinde ? 'no' : String(f.finde && f.finde.dia != null ? f.finde.dia : d.sinFinde ? 'no' : d.finde);
-      q('espSemHora').value = (f.semana && f.semana.hora) || st.meetingTimeSemana || '';
-      q('espFinHora').value = (f.finde && f.finde.hora) || st.meetingTimeFinde || '';
+      q('espSemHora').value = (f.semana && f.semana.hora) || hbS.hora || '';
+      q('espFinHora').value = (f.finde && f.finde.hora) || hbF.hora || '';
     };
     const pintar = () => {
       ov.querySelectorAll('[data-esp-tipo]').forEach(b => { const on = b.dataset.espTipo === tipo; b.classList.toggle('on', on); b.querySelector('.esp-ok').textContent = on ? '✓' : ''; });
@@ -3265,8 +3305,8 @@
       // Lo que quedó igual que en Ajustes no se guarda (así un cambio en Ajustes lo sigue).
       if (val.semana && val.semana.dia === baseS) delete val.semana.dia;
       if (val.finde && val.finde.dia === baseF) delete val.finde.dia;
-      if (val.semana && val.semana.hora === (st.meetingTimeSemana || '')) delete val.semana.hora;
-      if (val.finde && val.finde.hora === (st.meetingTimeFinde || '')) delete val.finde.hora;
+      if (val.semana && val.semana.hora === (hbS.hora || '')) delete val.semana.hora;
+      if (val.finde && val.finde.hora === (hbF.hora || '')) delete val.finde.hora;
       ['semana', 'finde'].forEach(k => { if (val[k] && !Object.keys(val[k]).length) delete val[k]; });
       aplicar(val, ESPECIAL_TIPOS[tipo].label + ': guardada');
     });
@@ -4245,7 +4285,7 @@
         <button type="button" class="cal-h" aria-expanded="${open}">
           <span class="cal-bar"></span>
           <span class="cal-d"><span class="dow">${dayName.slice(0, 3)}</span><span class="num">${day}</span></span>
-          <span class="cal-s"><span class="cal-t">${row.type === 'finde' ? 'Fin de semana' : 'Entre semana'}${hora ? ' · ' + hora : ''}${row.esp ? ` <span class="ms-esp" style="display:inline">${ESPECIAL_TIPOS[row.esp.tipo].icon} ${ESPECIAL_TIPOS[row.esp.tipo].tag}</span>` : ''}</span><span class="cal-sum">${escapeHtml(sum)}</span>${missing ? `<span class="cal-miss">Faltan ${missing} del equipo técnico</span>` : ''}</span>
+          <span class="cal-s"><span class="cal-t">${row.type === 'finde' ? 'Fin de semana' : 'Entre semana'}${hora ? ' · ' + hora : ''}${row.esp ? ` <span class="ms-esp" style="display:inline">${ESPECIAL_TIPOS[row.esp.tipo].icon} ${ESPECIAL_TIPOS[row.esp.tipo].tag}</span>` : primeraHorarioNuevo(row.monday, row.type) ? ' <span class="ms-esp" style="display:inline">📅 HORARIO NUEVO</span>' : ''}</span><span class="cal-sum">${escapeHtml(sum)}</span>${missing ? `<span class="cal-miss">Faltan ${missing} del equipo técnico</span>` : ''}</span>
           <span class="cal-chev" aria-hidden="true">›</span>
         </button>
         <div class="cal-b">
@@ -6096,6 +6136,145 @@
     $('weekdaySemanaSelect').innerHTML = opts;
     $('weekdayFindeSelect').innerHTML = opts;
   }
+  /* ---------- Cambio de día u horario a partir de una fecha ----------
+     Se guarda en settings.cambiosHorario (ver horarioDe). El día y la hora de arriba siguen siendo los de antes:
+     así las semanas pasadas conservan sus días. */
+  const fechaLarga = (iso) => new Date(iso + 'T12:00:00').toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const fechaCorta = (iso) => new Date(iso + 'T12:00:00').toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
+  // Qué cambia: por reunión, antes/después, la última con el horario viejo y la primera con el nuevo.
+  function resumenCambioL(st, c) {
+    const sin = Object.assign({}, st, { cambiosHorario: cambiosHorarioDe(st).filter(x => x.id !== c.id && x.desde < c.desde) });
+    const con = Object.assign({}, sin, { cambiosHorario: sin.cambiosHorario.concat([c]) });
+    const m0 = mondayOf(c.desde);
+    const out = [];
+    ['semana', 'finde'].forEach(k => {
+      const a = horarioDe(sin, m0, k);
+      let primera = null;
+      for (const m of [m0, addDaysIso(m0, 7)]) { const h = horarioDe(con, m, k); if (h.cambio === c) { primera = { fecha: addDaysIso(m, (h.dia + 6) % 7), dia: h.dia, hora: h.hora }; break; } }
+      let ultima = addDaysIso(m0, (a.dia + 6) % 7);
+      if (ultima >= c.desde) ultima = addDaysIso(ultima, -7);
+      out.push({ t: k, antes: { dia: a.dia, hora: a.hora, ultima }, despues: primera });
+    });
+    return out;
+  }
+  const diaHora = (d, h) => `${DAY_NAMES[d]}${h ? ' ' + h : ''}`;
+  function renderCambiosHorario() {
+    const box = $('horarioCambiosBox');
+    if (!box || !data || !data.settings) return;
+    const st = data.settings;
+    const lista = cambiosHorarioDe(st);
+    const hoy = todayIsoLocal();
+    box.innerHTML = lista.map(c => {
+      const res = resumenCambioL(st, c);
+      const cambian = res.filter(r => r.despues);
+      const primera = cambian.map(r => r.despues.fecha).sort()[0];
+      const vigente = primera && primera <= hoy;
+      const filas = res.map(r => `<div class="hc-row"><span>${r.t === 'finde' ? 'Fin de semana' : 'Entre semana'}</span><span>${r.despues
+        ? `<s>${escapeHtml(diaHora(r.antes.dia, r.antes.hora))}</s> → <b>${escapeHtml(diaHora(r.despues.dia, r.despues.hora))}</b>`
+        : `${escapeHtml(diaHora(r.antes.dia, r.antes.hora))} <em>sin cambios</em>`}</span></div>`).join('');
+      const ult = cambian.map(r => r.antes.ultima).sort().slice(-1)[0];
+      const nota = !primera ? 'Este cambio no mueve ninguna reunión.' : vigente
+        ? `Vigente desde el ${escapeHtml(fechaCorta(primera))}. Las reuniones de antes conservan sus días.`
+        : `Primera reunión con el horario nuevo: <b>${escapeHtml(fechaCorta(primera))}${cambian.find(r => r.despues.fecha === primera).despues.hora ? ', ' + cambian.find(r => r.despues.fecha === primera).despues.hora : ''}</b>.${ult ? ` Hasta el ${escapeHtml(fechaCorta(ult))} todo queda como está.` : ''}`;
+      return `<div class="hc-box"><div class="hc-top"><b>📅 ${vigente ? 'Cambio de horario' : 'Cambio programado'}</b><span class="hc-chip">desde el ${escapeHtml(new Date(c.desde + 'T12:00:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' }))}</span></div>
+        ${filas}<p class="hint" style="margin:8px 0 0;">${nota}</p>
+        <div class="hc-btns"><button type="button" class="btn" data-hc-edit="${escapeHtml(c.id)}">Cambiar</button><button type="button" class="btn" data-hc-del="${escapeHtml(c.id)}">Quitar</button></div></div>`;
+    }).join('') + `<button type="button" class="hc-add" id="hcAddBtn">📅 Programar un cambio de día u horario</button>
+      ${lista.length ? '<p class="hint" style="margin-top:6px;">Los días y horas de arriba son los de antes del cambio. El cambio se aplica solo desde su fecha: el historial y los reportes conservan los días que tenían.</p>' : ''}`;
+  }
+  $('horarioCambiosBox').addEventListener('click', (e) => {
+    const st = data.settings;
+    if (e.target.closest('#hcAddBtn')) return openCambioHorario(null);
+    const ed = e.target.closest('[data-hc-edit]');
+    if (ed) return openCambioHorario(cambiosHorarioDe(st).find(c => c.id === ed.dataset.hcEdit) || null);
+    const del = e.target.closest('[data-hc-del]');
+    if (del) {
+      const antes = (st.cambiosHorario || []).slice();
+      st.cambiosHorario = antes.filter(c => c.id !== del.dataset.hcDel);
+      saveData(); renderCambiosHorario(); updateWeekLabel(); renderAll();
+      showToast('Se quitó el cambio de horario', () => { st.cambiosHorario = antes; saveData(); renderCambiosHorario(); updateWeekLabel(); renderAll(); });
+    }
+  });
+  function openCambioHorario(prev) {
+    const st = data.settings;
+    const hoy = todayIsoLocal();
+    const ov = document.createElement('div');
+    ov.className = 'modal-overlay';
+    const optsDia = DAY_NAMES.map((n, i) => `<option value="${i}">${n}</option>`).join('');
+    ov.innerHTML = `<div class="modal"><h3>Cambio de día u horario</h3>
+      <p class="modal-sub">Para cuando la congregación cambia el horario de forma fija (por ejemplo, al empezar el año).</p>
+      <div class="field"><label for="hcDesde">A partir del</label><input type="date" id="hcDesde"></div>
+      <div class="two-col" style="margin-top:12px;"><div class="field"><label for="hcSemDia">Entre semana</label><select id="hcSemDia">${optsDia}</select></div><div class="field"><label for="hcSemHora">Hora</label><input type="time" id="hcSemHora"></div></div>
+      <div class="two-col" style="margin-top:12px;"><div class="field"><label for="hcFinDia">Fin de semana</label><select id="hcFinDia">${optsDia}</select></div><div class="field"><label for="hcFinHora">Hora</label><input type="time" id="hcFinHora"></div></div>
+      <div class="hc-sum" id="hcSum"></div>
+      <label class="hc-check"><input type="checkbox" id="hcAviso"> Avisar a los hermanos 3 días antes y mostrarlo en la vista</label>
+      <p class="hint" id="hcErr" style="color:var(--danger); display:none; margin-top:8px;"></p>
+      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:16px;"><button type="button" class="btn" id="hcCancel">Cancelar</button><button type="button" class="btn btn-primary" id="hcSave">Guardar</button></div></div>`;
+    document.body.appendChild(ov);
+    const q = (id) => ov.querySelector('#' + id);
+    const close = () => ov.remove();
+    const id = prev ? prev.id : 'h' + Date.now().toString(36);
+    // Lo de antes del cambio: lo de Ajustes más los cambios anteriores a esta fecha.
+    const antesDe = (desde) => {
+      const sin = Object.assign({}, st, { cambiosHorario: cambiosHorarioDe(st).filter(x => x.id !== id && x.desde < desde) });
+      const m = mondayOf(desde);
+      return { semana: horarioDe(sin, m, 'semana'), finde: horarioDe(sin, m, 'finde') };
+    };
+    const ini = prev ? prev.desde : (() => { const d = new Date(); return `${d.getFullYear() + (d.getMonth() >= 9 ? 1 : 0)}-${d.getMonth() >= 9 ? '01' : String(d.getMonth() + 2).padStart(2, '0')}-01`; })();
+    q('hcDesde').value = ini;
+    const a0 = antesDe(ini);
+    q('hcSemDia').value = String(prev && prev.semana && prev.semana.dia != null ? prev.semana.dia : a0.semana.dia);
+    q('hcSemHora').value = (prev && prev.semana && prev.semana.hora) || a0.semana.hora || '';
+    q('hcFinDia').value = String(prev && prev.finde && prev.finde.dia != null ? prev.finde.dia : a0.finde.dia);
+    q('hcFinHora').value = (prev && prev.finde && prev.finde.hora) || a0.finde.hora || '';
+    q('hcAviso').checked = !prev || prev.aviso !== false;
+    const hh = (v) => /^\d{2}:\d{2}$/.test(v || '') ? v : '';
+    const armar = () => {
+      const desde = q('hcDesde').value;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(desde)) return null;
+      const a = antesDe(desde);
+      const c = { id, desde, aviso: q('hcAviso').checked };
+      const sd = Number(q('hcSemDia').value), fd = Number(q('hcFinDia').value), sh = hh(q('hcSemHora').value), fh = hh(q('hcFinHora').value);
+      const sem = {}, fin = {};
+      if (sd !== a.semana.dia) sem.dia = sd;
+      if (sh && sh !== a.semana.hora) sem.hora = sh;
+      if (fd !== a.finde.dia) fin.dia = fd;
+      if (fh && fh !== a.finde.hora) fin.hora = fh;
+      if (Object.keys(sem).length) c.semana = sem;
+      if (Object.keys(fin).length) c.finde = fin;
+      return c;
+    };
+    const pintar = () => {
+      const c = armar();
+      const el = q('hcSum');
+      if (!c) { el.innerHTML = 'Elegí desde qué fecha.'; return; }
+      if (!c.semana && !c.finde) { el.innerHTML = 'Todavía no cambiaste nada: el día y la hora son los mismos que antes de esa fecha.'; return; }
+      const res = resumenCambioL(st, c).filter(r => r.despues);
+      const lineas = [];
+      res.forEach(r => {
+        const nom = r.t === 'finde' ? 'del fin de semana' : 'de entre semana';
+        lineas.push(`· Última reunión ${nom} con el horario de ahora: <b>${escapeHtml(fechaCorta(r.antes.ultima))}${r.antes.hora ? ', ' + r.antes.hora : ''}</b>`);
+        lineas.push(`· Primera con el nuevo: <b>${escapeHtml(fechaCorta(r.despues.fecha))}${r.despues.hora ? ', ' + r.despues.hora : ''}</b>`);
+      });
+      lineas.push('· Las asignaciones y el programa ya cargados no se tocan: solo cambia el día.');
+      if (c.desde < hoy) lineas.push('<span style="color:var(--danger)">· Esa fecha ya pasó: las reuniones desde ahí cambian de día también en el historial.</span>');
+      el.innerHTML = '<b>Así queda:</b><br>' + lineas.join('<br>');
+    };
+    ['hcDesde', 'hcSemDia', 'hcSemHora', 'hcFinDia', 'hcFinHora'].forEach(x => q(x).addEventListener('change', pintar));
+    pintar();
+    ov.addEventListener('click', (e) => { if (e.target === ov || e.target.id === 'hcCancel') close(); });
+    q('hcSave').addEventListener('click', () => {
+      const c = armar();
+      const err = (m) => { q('hcErr').textContent = m; q('hcErr').style.display = 'block'; };
+      if (!c) return err('Elegí desde qué fecha.');
+      if (!c.semana && !c.finde) return err('No hay nada que cambiar: elegí el día o la hora nuevos.');
+      if (cambiosHorarioDe(st).some(x => x.id !== id && x.desde === c.desde)) return err('Ya hay otro cambio desde esa fecha. Cambiá ese.');
+      const otros = (st.cambiosHorario || []).filter(x => x && x.id !== id);
+      st.cambiosHorario = otros.concat([c]).sort((a, b) => (a.desde < b.desde ? -1 : 1));
+      saveData(); close(); renderCambiosHorario(); updateWeekLabel(); renderAll();
+      showToast(prev ? 'Cambio de horario actualizado' : 'Cambio de horario programado');
+    });
+  }
   function initUiFromData() {
     fillWeekdaySelects();
     $('congNameInput').value = data.settings.congregationName;
@@ -6105,6 +6284,7 @@
     $('weekdayFindeSelect').value = data.settings.weekdayFinde;
     $('meetingTimeSemanaInput').value = data.settings.meetingTimeSemana || '';
     $('meetingTimeFindeInput').value = data.settings.meetingTimeFinde || '';
+    renderCambiosHorario();
     $('congBadge').textContent = data.settings.congregationName;
     updateMuteBtn();
     applyTheme();
@@ -6165,11 +6345,11 @@
     data.settings.usherCount = nuevo; saveData(); renderRoleCards(); renderMonthTable(); renderMonthCalendar();
     if (bajo) showToast('No se borró nada — si ya había alguien asignado a un acomodador que ya no se muestra, vuelve a aparecer si subís el número de nuevo.');
   });
-  $('weekdaySemanaSelect').addEventListener('change', (e) => { data.settings.weekdaySemana = parseInt(e.target.value); saveData(); renderMonthTable(); renderMonthCalendar(); updatePillDates(); });
-  $('weekdayFindeSelect').addEventListener('change', (e) => { data.settings.weekdayFinde = parseInt(e.target.value); saveData(); renderMonthTable(); renderMonthCalendar(); updatePillDates(); });
+  $('weekdaySemanaSelect').addEventListener('change', (e) => { setTimeout(renderCambiosHorario, 0); data.settings.weekdaySemana = parseInt(e.target.value); saveData(); renderMonthTable(); renderMonthCalendar(); updatePillDates(); });
+  $('weekdayFindeSelect').addEventListener('change', (e) => { setTimeout(renderCambiosHorario, 0); data.settings.weekdayFinde = parseInt(e.target.value); saveData(); renderMonthTable(); renderMonthCalendar(); updatePillDates(); });
   // Horario de las reuniones (opcional, formato HH:MM): recordatorios "unas horas antes" y eventos de calendario con hora.
-  $('meetingTimeSemanaInput').addEventListener('change', (e) => { data.settings.meetingTimeSemana = /^\d{2}:\d{2}$/.test(e.target.value) ? e.target.value : ''; saveData(); });
-  $('meetingTimeFindeInput').addEventListener('change', (e) => { data.settings.meetingTimeFinde = /^\d{2}:\d{2}$/.test(e.target.value) ? e.target.value : ''; saveData(); });
+  $('meetingTimeSemanaInput').addEventListener('change', (e) => { setTimeout(renderCambiosHorario, 0); data.settings.meetingTimeSemana = /^\d{2}:\d{2}$/.test(e.target.value) ? e.target.value : ''; saveData(); });
+  $('meetingTimeFindeInput').addEventListener('change', (e) => { setTimeout(renderCambiosHorario, 0); data.settings.meetingTimeFinde = /^\d{2}:\d{2}$/.test(e.target.value) ? e.target.value : ''; saveData(); });
 
   function exportBackup() {
     hapticTap();

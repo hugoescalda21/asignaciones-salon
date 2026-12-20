@@ -187,12 +187,12 @@ function fmtHHMM(min) { return String(Math.floor(min / 60)).padStart(2, '0') + '
 // Con weeks, sigue a una semana especial (visita del superintendente, asamblea…): ver salon-core.js → reunionDe.
 function meetingDateFor(monday, type, settings, weeks) {
   if (weeks) return SC.reunionDe(weeks, monday, type, settings).fecha;
-  const s = settings || {};
-  const dow = type === 'semana' ? (s.weekdaySemana != null ? s.weekdaySemana : 4) : (s.weekdayFinde != null ? s.weekdayFinde : 0);
+  const dow = SC.horarioDe(settings, monday, type).dia;   // con un cambio de día programado en Ajustes, si ya empezó
   return addDaysIso(monday, (dow - 1 + 7) % 7);
 }
 function meetingTimeFor(type, settings, weeks, monday) {
   if (weeks && monday) return parseHHMM(SC.reunionDe(weeks, monday, type, settings).hora);
+  if (monday) return parseHHMM(SC.horarioDe(settings, monday, type).hora);
   const s = settings || {};
   return parseHHMM(type === 'semana' ? s.meetingTimeSemana : s.meetingTimeFinde);
 }
@@ -647,7 +647,7 @@ function avisoEspecial(cong, hoyIso) {
     const e = SC.especialDe(weeks, m);
     if (!e) continue;
     const rs = ['semana', 'finde'].map((t) => Object.assign({ t }, SC.reunionDe(weeks, m, t, st)));
-    const cambia = rs.filter((r) => r.sin || r.movida || (r.hora && r.hora !== ((r.t === 'finde' ? st.meetingTimeFinde : st.meetingTimeSemana) || '')));
+    const cambia = rs.filter((r) => r.sin || r.movida || (r.hora && r.hora !== (SC.horarioDe(st, m, r.t).hora || '')));
     const base = (cambia.length ? cambia : rs).map((r) => (r.sin || r.fecha > r.fechaNormal ? r.fechaNormal : r.fecha)).sort()[0];
     if (addDaysIso(base, -AVISO_ESP_DIAS) !== hoyIso) continue;
     const dia = (iso) => DIAS[new Date(iso + 'T00:00:00Z').getUTCDay()].toLowerCase() + ' ' + Number(iso.slice(8));
@@ -661,6 +661,28 @@ function avisoEspecial(cong, hoyIso) {
       : e.tipo === 'asamblea' ? 'Semana de asamblea' : 'Cambio de día de reunión';
     const body = partes.length ? partes.join('; ').replace(/^./, (c) => c.toUpperCase()) + '.' : 'Las reuniones siguen en sus días de siempre.';
     return { title: titulo, body, dateIso: base, monday: m };
+  }
+  return null;
+}
+
+/* ---------- Aviso de un cambio de día u horario programado en Ajustes (unos días antes) ---------- */
+// Se manda a todos los hermanos AVISO_ESP_DIAS días antes de la primera reunión con el horario nuevo,
+// salvo que al programarlo se haya desmarcado "Avisar a los hermanos" (aviso: false). null si hoy no toca.
+function avisoCambioHorario(cong, hoyIso) {
+  const st = (cong && cong.settings) || {};
+  for (const c of SC.cambiosHorario(st)) {
+    if (c.aviso === false) continue;
+    const res = SC.resumenCambio(st, c);
+    if (!res.length) continue;
+    const primera = res.map((r) => r.despues.fecha).sort()[0];
+    if (addDaysIso(primera, -AVISO_ESP_DIAS) !== hoyIso) continue;
+    const dia = (iso) => DIAS[new Date(iso + 'T00:00:00Z').getUTCDay()] + ' ' + Number(iso.slice(8));
+    const partes = res.map((r) => {
+      const nom = r.t === 'finde' ? 'del fin de semana' : 'de entre semana';
+      const plural = DIAS[r.despues.dia].endsWith('s') ? DIAS[r.despues.dia] : DIAS[r.despues.dia] + 's';   // los martes, los domingos
+      return `desde el ${dia(r.despues.fecha)}, la reunión ${nom} es los ${plural}${r.despues.hora ? ' a las ' + r.despues.hora : ''}`;
+    });
+    return { title: 'Cambia el horario de la reunión', body: partes.join('; ').replace(/^./, (x) => x.toUpperCase()) + '.', dateIso: primera, id: c.id || c.desde };
   }
   return null;
 }
@@ -836,7 +858,7 @@ function limpiezaExterna(L, grupos, settings, congName, hoyIso, weeks) {
     tipos: SC.tiposLimpieza(c).map((t) => { const o = { id: t.id, nombre: t.nombre || '', modo: t.modo, dia: t.dia, hora: t.hora || '', tareas: t.tareas || [], mismoGrupo: !!t.mismoGrupo }; if (t.turno) o.turno = t.turno; if (t.porReunion) o.porReunion = true; return o; }),
     congs: SC.congsSalon(c).map((x) => ({ id: x.id, nombre: x.nombre || '', color: x.color || '', dias: x.dias || {}, porReunion: !!x.porReunion, grupos: (x.grupos || []).map((g) => { const o = { id: g.id, nombre: g.nombre || '' }; if (g.encargado) o.encargado = g.encargado; return o; }) })),
     semanas, otra: c.otra || [], otraNombre: c.otraNombre || '', rotacion: c.rotacion || [],
-    local: congName || '', grupos: {}, settings: { weekdaySemana: (settings || {}).weekdaySemana, weekdayFinde: (settings || {}).weekdayFinde }
+    local: congName || '', grupos: {}, settings: { weekdaySemana: (settings || {}).weekdaySemana, weekdayFinde: (settings || {}).weekdayFinde, cambiosHorario: SC.cambiosHorario(settings || {}).map((x) => ({ desde: x.desde, semana: x.semana, finde: x.finde })) }
   };
   // Las semanas especiales de esta congregación (visita, asamblea…): mueven su limpieza después de las reuniones.
   const esp = {};
@@ -874,6 +896,6 @@ module.exports = {
   roleAreasFor, isEmptyDeep, leaves, weekLeafArea, disallowedWeekChanges, guardSummary,
   PROGRAM_SIMPLE_FIELDS, ROLES_MAP, roleLabel, collectNewlyAssignedIds,
   avisoPreview, selectNewAvisos, notificationForNewAvisos, validateReminder, reminderDocId,
-  arParts, addDaysIso, parseHHMM, fmtHHMM, meetingDateFor, meetingTimeFor, assignmentLabels, assignmentsOnDate, avisoEspecial, AVISO_ESP_DIAS,
+  arParts, addDaysIso, parseHHMM, fmtHHMM, meetingDateFor, meetingTimeFor, assignmentLabels, assignmentsOnDate, avisoEspecial, avisoCambioHorario, AVISO_ESP_DIAS,
   normalizeReminderPrefs, remindersDue, reminderMessage, sentReminderId, DEFAULT_REMINDER_PREFS
 };

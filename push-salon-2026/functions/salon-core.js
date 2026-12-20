@@ -145,8 +145,8 @@
     if (cfg && cfg.modo === 'semana') return [addDays(monday, off(cfg.dia != null ? cfg.dia : 6))];
     // Con las semanas a mano (settings.weeks), una semana especial mueve o saca las reuniones.
     if (s.weeks && especialDe(s.weeks, monday)) return ['semana', 'finde'].map(t => reunionDe(s.weeks, monday, t, s)).filter(r => !r.sin).map(r => r.fecha).sort();
-    const a = addDays(monday, off(s.weekdaySemana != null ? s.weekdaySemana : 4));
-    const b = addDays(monday, off(s.weekdayFinde != null ? s.weekdayFinde : 0));
+    const a = addDays(monday, off(horarioDe(s, monday, 'semana').dia));   // con un cambio de día programado, si ya empezó
+    const b = addDays(monday, off(horarioDe(s, monday, 'finde').dia));
     return [a, b].sort();
   }
 
@@ -163,18 +163,66 @@
     const e = weeks && weeks[monday] && weeks[monday].especial;
     return e && ESPECIAL[e.tipo] ? e : null;
   }
-  // La reunión de esa semana: { fecha, hora, sin (no hay reunión), especial, visita, movida (cambió de día), fechaNormal }
+
+  /* ---------- Cambio de día u horario a partir de una fecha (Ajustes → Congregación) ----------
+     settings.cambiosHorario = [{ id, desde: 'AAAA-MM-DD', semana: { dia: 0-6, hora }, finde: { dia: 0-6, hora }, aviso }]
+     Antes de "desde", cada reunión sigue con el día y la hora de Ajustes (weekdaySemana / meetingTimeSemana…);
+     desde esa fecha, con los nuevos. Lo que no cambia no se guarda. Así el historial conserva sus días. */
+  function cambiosHorario(s) {
+    return (Array.isArray(s && s.cambiosHorario) ? s.cambiosHorario : [])
+      .filter(c => c && /^\d{4}-\d{2}-\d{2}$/.test(c.desde || '')).slice().sort((a, b) => (a.desde < b.desde ? -1 : a.desde > b.desde ? 1 : 0));
+  }
+  const diaOk = (v) => v != null && v !== '' && !isNaN(Number(v)) && Number(v) >= 0 && Number(v) <= 6;
+  // Día (0 = domingo … 6 = sábado) y hora de la reunión de esa semana, sin contar la semana especial.
+  // cambio: el cambio programado que la movió (o null si sigue como en Ajustes).
+  function horarioDe(settings, monday, type) {
+    const s = settings || {};
+    const k = type === 'finde' ? 'finde' : 'semana';
+    let dia = Number(k === 'finde' ? (s.weekdayFinde != null ? s.weekdayFinde : 0) : (s.weekdaySemana != null ? s.weekdaySemana : 4));
+    let hora = (k === 'finde' ? s.meetingTimeFinde : s.meetingTimeSemana) || '';
+    let cambio = null;
+    cambiosHorario(s).forEach(c => {
+      const x = c[k] || {};
+      const d = diaOk(x.dia) ? Number(x.dia) : dia;
+      const h = /^\d{2}:\d{2}$/.test(x.hora || '') ? x.hora : hora;
+      if (d === dia && h === hora) return;
+      if (addDays(monday, (d + 6) % 7) < c.desde) return;
+      dia = d; hora = h; cambio = c;
+    });
+    return { dia, hora, cambio };
+  }
+  // Qué cambia con un cambio programado: por reunión, el día y la hora de antes y de después,
+  // la última reunión con el horario viejo y la primera con el nuevo.
+  function resumenCambio(settings, c) {
+    const s = settings || {};
+    const sin = Object.assign({}, s, { cambiosHorario: cambiosHorario(s).filter(x => x !== c && x.id !== c.id && x.desde < c.desde) });
+    const con = Object.assign({}, sin, { cambiosHorario: sin.cambiosHorario.concat([c]) });
+    const m0 = mondayOf(c.desde);
+    const out = [];
+    ['semana', 'finde'].forEach(k => {
+      const a = horarioDe(sin, m0, k);
+      let primera = null;
+      for (const m of [m0, addDays(m0, 7)]) { const h = horarioDe(con, m, k); if (h.cambio === c) { primera = { fecha: addDays(m, (h.dia + 6) % 7), dia: h.dia, hora: h.hora }; break; } }
+      if (!primera) return;
+      let ultima = addDays(m0, (a.dia + 6) % 7);
+      if (ultima >= c.desde) ultima = addDays(ultima, -7);
+      out.push({ t: k, antes: { dia: a.dia, hora: a.hora, ultima }, despues: primera });
+    });
+    return out;
+  }
+  // La reunión de esa semana: { fecha, hora, sin (no hay reunión), especial, visita, movida (cambió de día), fechaNormal, horarioNuevo }
   function reunionDe(weeks, monday, type, settings) {
     const s = settings || {};
     const k = type === 'finde' ? 'finde' : 'semana';
-    const base = Number(k === 'finde' ? (s.weekdayFinde != null ? s.weekdayFinde : 0) : (s.weekdaySemana != null ? s.weekdaySemana : 4));
+    const hb = horarioDe(s, monday, k);   // día y hora de esa semana (con un cambio programado, si ya empezó)
+    const base = hb.dia;
     const e = especialDe(weeks, monday);
     const x = (e && e[k]) || {};
     const dow = x.dia != null && x.dia !== '' && !isNaN(Number(x.dia)) ? Number(x.dia) : base;
-    const hora = (x.hora && /^\d{2}:\d{2}$/.test(x.hora) ? x.hora : '') || (k === 'finde' ? s.meetingTimeFinde : s.meetingTimeSemana) || '';
+    const hora = (x.hora && /^\d{2}:\d{2}$/.test(x.hora) ? x.hora : '') || hb.hora || '';
     return {
       fecha: addDays(monday, (dow + 6) % 7), hora, sin: !!(e && (k === 'finde' ? e.sinFinde : e.sinSemana)),
-      especial: e, visita: !!(e && e.tipo === 'visita'), movida: dow !== base, fechaNormal: addDays(monday, (base + 6) % 7)
+      especial: e, visita: !!(e && e.tipo === 'visita'), movida: dow !== base, fechaNormal: addDays(monday, (base + 6) % 7), horarioNuevo: hb.cambio
     };
   }
 
@@ -446,7 +494,7 @@
 
   const api = { TIPOS, REPITE, ESTADOS, TAREAS_REU, isoOf, addDays, addMonths, mondayOf, fechasDe, pasoDe, repiteTxt, UNIDADES, publicado, trabajosEntre, anotadoId, voluntarios, cupoInfo, semanaDelMes, esOtra, turnoLimpieza, diasLimpieza,
     tiposLimpieza, porReunion, claveDe, cargado, quienLimpia, diasDe, limpiezasSemana, ultimaVez, ordenSugerido, sugerir, asignacionesSalon,
-    ESPECIAL, especialDe, reunionDe, congsSalon, turnoDe, diasCong, grupoCong, claveParte, congPorReunion, partesCong, nombreGrupoCong, limpiezasSalon, ultimaVezCong, ordenCong, sugerirCongs, tablaLimpieza };
+    ESPECIAL, especialDe, reunionDe, cambiosHorario, horarioDe, resumenCambio, congsSalon, turnoDe, diasCong, grupoCong, claveParte, congPorReunion, partesCong, nombreGrupoCong, limpiezasSalon, ultimaVezCong, ordenCong, sugerirCongs, tablaLimpieza };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.SalonCore = api;
 })(typeof window !== 'undefined' ? window : this);

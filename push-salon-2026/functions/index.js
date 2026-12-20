@@ -1,5 +1,5 @@
 /**
- * Función en la nube — Avisos push y recordatorios
+ * Función en la nube — Avisos push y recordatorios (vuelto a publicar el 19/12/2026 tras reactivar el plan Blaze)
  */
 const { onDocumentUpdated, onDocumentDeleted, onDocumentUpdatedWithAuthContext, onDocumentCreated, onDocumentWritten } = require('firebase-functions/v2/firestore');
 const { onRequest } = require('firebase-functions/v2/https');
@@ -11,7 +11,7 @@ const db = admin.firestore();
 const messaging = admin.messaging();
 
 const REGION = 'southamerica-east1';
-const { meetingDateFor, avisoEspecial } = require('./lib');
+const { meetingDateFor, avisoEspecial, avisoCambioHorario } = require('./lib');
 const { roleLabel, collectNewlyAssignedIds, avisoPreview, selectNewAvisos, notificationForNewAvisos, validateReminder, reminderDocId, ROLES_MAP,
   arParts, addDaysIso, remindersDue, reminderMessage, sentReminderId, roleAreasFor, disallowedWeekChanges, guardSummary, accessRequestMessage,
   conductorAssignments, newConductors, conductorMessage, newTerritoryAssignments,
@@ -617,6 +617,24 @@ exports.sendScheduledReminders = onSchedule({ schedule: '0,30 * * * *', timeZone
           }).then(() => { enviados++; return markSent(token, 'especial'); }).catch((err) => {
             console.error('[especial] error enviando:', err && err.code, err && err.message);
             markFailed(token, err, 'especial');
+            if (err && (err.code === 'messaging/registration-token-not-registered' || err.code === 'messaging/invalid-registration-token')) staleTokens.push(token);
+          }));
+        }
+      }
+    }
+    // Cambio de día u horario programado en Ajustes: aviso a todos unos días antes de la primera reunión nueva, a las 10:00.
+    if (minSlot === 10 * 60 && !String(sub.pubId).startsWith('x:')) {
+      const av = avisoCambioHorario(cong, hoySlot);
+      if (av) {
+        let nuevo = true;
+        try { await db.collection('sentReminders').doc(sentReminderId(token, 'horario', av.dateIso)).create({ token, kind: 'horario', dateIso: av.dateIso, pubId: sub.pubId, code: sub.code, sentAt: new Date().toISOString() }); } catch (e) { nuevo = false; }
+        if (nuevo) {
+          sends.push(messaging.send({
+            token, notification: { title: av.title, body: av.body }, android: { priority: 'high' },
+            webpush: { headers: { Urgency: 'high', TTL: '43200' }, fcmOptions: { link: verLink(sub.code) }, notification: { badge: BADGE_URL, vibrate: [200, 100, 200], tag: 'horario-' + av.id } }
+          }).then(() => { enviados++; return markSent(token, 'horario'); }).catch((err) => {
+            console.error('[horario] error enviando:', err && err.code, err && err.message);
+            markFailed(token, err, 'horario');
             if (err && (err.code === 'messaging/registration-token-not-registered' || err.code === 'messaging/invalid-registration-token')) staleTokens.push(token);
           }));
         }

@@ -6,6 +6,19 @@ actualización, revisá primero qué se agregó en la versión más reciente.
 
 ---
 
+## Cambio de día u horario a partir de una fecha — 20 dic 2026 (caché asignaciones-salon-v68 y ver-salon-v54)
+
+- En **Ajustes → Congregación**, debajo del día y la hora de las reuniones, **"📅 Programar un cambio de día u horario"**: se elige *a partir de qué fecha* y el día y la hora nuevos de cada reunión (por ejemplo, el fin de semana pasa del sábado 18:30 al domingo 09:30 desde el 1 de enero). La ventana muestra cuál es la última reunión con el horario de ahora y la primera con el nuevo.
+- Hasta esa fecha todo sigue igual; desde ahí la tira, el título, el calendario, la lista del mes, el PDF, la vista, los recordatorios y la limpieza "después de las reuniones" (también la de la otra congregación) usan el día y la hora nuevos. **Las semanas de antes conservan sus días**: el historial y los reportes no se mueven.
+- Las asignaciones y el programa ya cargados no se tocan: solo cambia el día de la reunión.
+- La primera reunión con el horario nuevo se marca "📅 NUEVO" en la tira y "📅 HORARIO NUEVO" en el calendario y en la vista.
+- Con "Avisar a los hermanos" (marcado de entrada): en la vista, desde 3 semanas antes, un cartel "Desde el … cambia el horario"; y **3 días antes** de la primera reunión nueva, una notificación a todos (a las 10:00).
+- El recuadro del cambio tiene "Cambiar" y "Quitar" (con deshacer). Se pueden programar varios cambios con fechas distintas.
+- La **Semana especial** sigue funcionando encima: parte del horario que corresponde a esa semana.
+- Se guarda en `settings.cambiosHorario` (lo cuenta `salon-core.js → horarioDe`, igual en el editor, la vista y las funciones).
+- Pruebas nuevas: `tests/editor/36-cambio-horario.test.js` (20), vista (8) y funciones (6).
+- Hay que publicar las funciones: `firebase deploy --only functions`.
+
 ## Tema de los discursos del superintendente — 12 oct 2026 (caché asignaciones-salon-v67 y ver-salon-v53)
 
 - En la semana de la visita, el **Discurso de servicio** y el **Discurso de conclusión** tienen su campo "Tema del discurso" (opcional), dentro de su recuadro en Programa. El del discurso público sigue en "Tema del discurso", debajo del recuadro.
