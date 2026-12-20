@@ -292,13 +292,20 @@ service cloud.firestore {
       function compartidoC() { return resource.data.get('compartido', false) == true; }
       allow read: if request.auth != null && (gestorC() || jefeC() || enC('cuentasVerEmails'));
       allow create: if request.auth != null && gestorC()
-                    && request.resource.data.estado == 'pendiente'
                     && request.resource.data.creadoPor == request.auth.token.email
                     && request.resource.data.tipo in ['donacion', 'pago', 'deposito', 'adelanto']
                     && request.resource.data.total is number
                     && request.resource.data.rellenado.nombre is string && request.resource.data.rellenado.nombre.size() > 2
-                    && request.resource.data.rellenado.firma is string && request.resource.data.rellenado.firma.size() < 200000
-                    && !('verificado' in request.resource.data) && !('anulado' in request.resource.data);
+                    && !('anulado' in request.resource.data) && (
+                      // en la app: pendiente, con la firma de quien lo rellena; otro hermano lo verifica después
+                      (request.resource.data.estado == 'pendiente' && !('verificado' in request.resource.data)
+                        && request.resource.data.rellenado.firma is string && request.resource.data.rellenado.firma.size() < 200000) ||
+                      // recibo de papel (las firmas están en la foto): ya verificado, con dos nombres distintos y la foto
+                      (request.resource.data.get('papel', false) == true && request.resource.data.estado == 'verificado'
+                        && request.resource.data.foto is string && request.resource.data.foto.size() < 900000
+                        && request.resource.data.verificado.nombre is string && request.resource.data.verificado.nombre.size() > 2
+                        && request.resource.data.verificado.nombre.lower() != request.resource.data.rellenado.nombre.lower())
+                    );
       allow update: if request.auth != null && (gestorC() || jefeC()) && logCrece() && (
                       (gestorC() && resource.data.estado == 'pendiente' && request.resource.data.estado == 'verificado'
                         && cambiaC(['estado', 'verificado', 'log'])

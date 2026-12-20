@@ -1,6 +1,6 @@
 // App de Cuentas: guarda lo necesario para abrir rápido. Siempre intenta primero la versión de internet
 // (así cada cambio publicado se ve enseguida) y usa la copia guardada solo si no hay conexión.
-const CACHE_NAME = 'cuentas-v1';
+const CACHE_NAME = 'cuentas-v2';
 const ASSETS = ['./', './index.html', './estilo.css', '../cuentas.js', './S-24-S.pdf', './manifest-cuentas.json', './icon-192-cuentas.png', './icon-512-cuentas.png'];
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));

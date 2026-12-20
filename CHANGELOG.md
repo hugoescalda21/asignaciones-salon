@@ -6,6 +6,14 @@ actualización, revisá primero qué se agregó en la versión más reciente.
 
 ---
 
+## Cuentas: recibos de papel, PDF del mes y cada tipo con lo suyo — 20 dic 2026 (caché asignaciones-salon-v72, app Cuentas cuentas-v2)
+
+- **"📄 Cargar recibo de papel"**: para los S-24 hechos a mano (por ejemplo, de meses anteriores). Se copian los montos, se escriben los nombres de los dos que firmaron el papel y se agrega **una foto del recibo (obligatoria)**; se guarda ya verificado y en la lista dice "📄 De papel". "Guardar y cargar otro" deja la ventana abierta con la misma fecha y los mismos nombres. Se corrige y se anula igual que los demás. La foto se achica a JPEG (< 600 KB) y va dentro del registro.
+- **"🖨 PDF del mes para la carpeta (A4)"**: los recibos verificados del mes, por fecha, "pegados" en hojas A4 al tamaño real del S-24 (los de papel, con su foto), con los totales arriba y "hoja n de N" abajo. No incluye los sin verificar ni los anulados. Lo bajan también los que solo miran.
+- **Cada tipo muestra solo lo suyo**: en Donación, Obra mundial y Gastos de la congregación; en Pago, Depósito y Adelanto, los conceptos. Lo que se haya escrito en otro tipo no cuenta.
+- Reglas: se acepta crear un registro "verificado" solo si es de papel, con foto y dos nombres distintos.
+- Pruebas: `tests/editor/40-cuentas-papel.test.js` (19), 38 (53) y reglas 9b (+5).
+
 ## Cuentas: app aparte, nombres escritos, corregir y anular — 20 dic 2026 (caché asignaciones-salon-v71, app Cuentas cuentas-v1)
 
 - **App de Cuentas aparte**, con su propio ícono (`cuentas/`): se instala desde Ajustes → Compartir la app → "🧾 Para Cuentas". Entra con la misma cuenta y el mismo código (si no lo tiene guardado, lo pide) y muestra solo Cuentas. Entran el Super Admin, el área Cuentas, los que tienen "Ver Cuentas" y el coordinador o secretario; a los demás les dice "No tenés acceso a Cuentas". La notificación de "falta verificar" abre esta app.

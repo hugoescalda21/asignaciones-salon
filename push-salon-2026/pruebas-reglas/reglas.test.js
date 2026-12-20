@@ -216,6 +216,13 @@ const section = (t) => console.log('\n' + t);
   await check('NO se crea ya verificado', assertFails(db(S.cta).doc(C + '/cuentas/r3').set(nuevo(S.cta, { estado: 'verificado' }))));
   await check('NO se crea a nombre de otro email', assertFails(db(S.cta).doc(C + '/cuentas/r4').set(nuevo(S.super))));
   await check('NO se crea sin el nombre de quien lo rellena', assertFails(db(S.cta).doc(C + '/cuentas/r8').set(nuevo(S.cta, { rellenado: { nombre: '', firma, at: 'x' } }))));
+  const papel = (extra) => Object.assign({ tipo: 'donacion', fecha: '2026-11-08', om: 50000, gc: 0, otros: [], total: 50000, estado: 'verificado', papel: true, foto: 'data:image/jpeg;base64,/9j/4AAQ', creadoPor: S.cta,
+    rellenado: { nombre: 'Juan Pérez', at: 'x' }, verificado: { nombre: 'Luis Gómez', at: 'x' }, log: [{ que: 'papel', quien: 'Martín', at: 'x' }] }, extra || {});
+  await check('se carga un recibo de papel (ya verificado, con foto y dos nombres)', assertSucceeds(db(S.cta).doc(C + '/cuentas/p1').set(papel())));
+  await check('NO un recibo de papel sin foto', assertFails(db(S.cta).doc(C + '/cuentas/p2').set(papel({ foto: null }))));
+  await check('NO un recibo de papel con el mismo nombre dos veces', assertFails(db(S.cta).doc(C + '/cuentas/p3').set(papel({ verificado: { nombre: 'juan pérez', at: 'x' } }))));
+  await check('NO se crea "verificado" sin ser de papel', assertFails(db(S.cta).doc(C + '/cuentas/p4').set(papel({ papel: false }))));
+  await check('un anciano NO carga recibos de papel', assertFails(db(S.anciano).doc(C + '/cuentas/p5').set(papel({ creadoPor: S.anciano }))));
   await check('NO con un tipo que no existe', assertFails(db(S.cta).doc(C + '/cuentas/r5').set(nuevo(S.cta, { tipo: 'otro' }))));
   await check('un anciano ("Ver Cuentas") NO carga', assertFails(db(S.anciano).doc(C + '/cuentas/r6').set(nuevo(S.anciano))));
   await check('un Admin técnico NO carga', assertFails(db(S.tec).doc(C + '/cuentas/r7').set(nuevo(S.tec))));

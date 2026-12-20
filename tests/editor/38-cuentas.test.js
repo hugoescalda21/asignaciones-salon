@@ -136,6 +136,12 @@ let ok = 0, bad = 0; const check = (l, c, x) => { if (c) { ok++; console.log('  
   console.log('\nUn pago con otro concepto');
   await p.click('#ctNuevoMov'); await p.waitForTimeout(150);
   check('"+ Pago u otro movimiento" empieza en "Pago"', await p.evaluate(() => document.querySelector('[data-ctt="pago"]').classList.contains('on')));
+  const vis = (id) => p.evaluate((id) => $(id).closest('.ct-amt').style.display !== 'none', id);
+  check('en "Pago" no están Obra mundial ni Gastos, sí los conceptos', !(await vis('ctOm')) && !(await vis('ctGc')) && await vis('ctM0'));
+  await p.click('[data-ctt="donacion"]');
+  check('en "Donación" solo Obra mundial y Gastos', await vis('ctOm') && await vis('ctGc') && !(await vis('ctM0')) && !(await vis('ctC2')));
+  await p.fill('#ctOm', '999'); await p.click('[data-ctt="pago"]');
+  check('lo cargado en otro tipo no suma', await p.evaluate(() => /\$ 0,00/.test($('ctTotal').textContent)), await p.evaluate(() => $('ctTotal').textContent));
   await p.fill('#ctFecha', '2026-12-17'); await p.fill('#ctM0', '58000'); await p.fill('#ctPor', 'Hugo Escalda'); await firmar(p);
   await p.click('#ctSave'); await p.waitForTimeout(100);
   check('un monto sin concepto no se guarda', await p.evaluate(() => /concepto/.test($('ctErr').textContent)));

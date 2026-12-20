@@ -83,6 +83,11 @@
   .ct-hist span { color: var(--ink-soft); }
   .ct-err { color: var(--danger); font-size: 12.5px; margin-top: 8px; display: none; }
   .ct-foot { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; margin-top: 16px; }
+  .ct-foto { display: flex; align-items: center; justify-content: center; min-height: 92px; margin-top: 8px; border: 1.5px dashed var(--ink-faint); border-radius: 12px; cursor: pointer; overflow: hidden; color: var(--ink-soft); font-size: 13px; background: var(--bg); }
+  .ct-foto img { max-width: 100%; max-height: 240px; display: block; }
+  .ct-fotover { width: 100%; border-radius: 10px; border: 1px solid var(--line); margin-top: 10px; display: block; background: #fff; }
+  .ct-chip.papel { background: #E6ECF7; color: #2A4A86; } html[data-theme="dark"] .ct-chip.papel { background: #22314D; color: #AFC6F0; }
+  .ct-mes { width: 100%; justify-content: center; margin-top: 10px; }
   .ct-anul { background: #FDECEC; color: #9B1C1C; border-radius: 10px; padding: 8px 12px; font-size: 13px; margin-bottom: 10px; }
   .fl { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--ink-soft); margin: 14px 0 6px; display: block; }
   `;
@@ -203,15 +208,15 @@
     const pend = Object.values(K.lista).filter(r => r.estado === 'pendiente').length;
     const items = lista.map(r => {
       const T = TIPOS[r.tipo] || TIPOS.donacion;
-      const chip = r.estado === 'anulado' ? '<span class="ct-chip">Anulado</span>' : r.estado === 'verificado' ? '<span class="ct-chip ok">✓ Verificado</span>' : '<span class="ct-chip warn">Falta verificar</span>';
+      const chip = r.estado === 'anulado' ? '<span class="ct-chip">Anulado</span>' : r.papel ? '<span class="ct-chip papel">📄 De papel</span>' : r.estado === 'verificado' ? '<span class="ct-chip ok">✓ Verificado</span>' : '<span class="ct-chip warn">Falta verificar</span>';
       const sub = r.estado === 'anulado' ? 'Anulado: ' + esc((r.anulado && r.anulado.motivo) || '') : esc(resumenLineas(r));
       return `<button type="button" class="ct-it${r.estado === 'anulado' ? ' anul' : ''}" data-ct="${esc(r.id)}"><span><b>${esc(diaCorto(r.fecha))} · ${esc(T.label)}</b><small>${sub}</small></span><span class="r"><b>${fmt0(r.total)}</b>${chip}</span></button>`;
     }).join('');
     root.innerHTML = `<div class="ct-hero">${window.CUENTAS_APP ? '<span></span>' : '<h2>Cuentas</h2>'}<div class="ct-month"><button type="button" class="btn" data-ctm="-1" aria-label="Mes anterior">‹</button><b>${MESES[m - 1].replace(/^./, c => c.toUpperCase())} ${y}</b><button type="button" class="btn" data-ctm="1" aria-label="Mes siguiente">›</button></div></div>
       <div class="ct-tot"><div><small>Donaciones</small><b>${fmt0(don)}</b></div><div><small>Pagos y adelantos</small><b>${fmt0(pag)}</b></div></div>
-      ${a.edit ? '<div class="ct-acts"><button type="button" class="btn btn-primary" id="ctNuevaDon">+ Donaciones de las cajas</button><button type="button" class="btn" id="ctNuevoMov">+ Pago u otro movimiento</button></div>' : ''}
+      ${a.edit ? '<div class="ct-acts"><button type="button" class="btn btn-primary" id="ctNuevaDon">+ Donaciones de las cajas</button><button type="button" class="btn" id="ctNuevoMov">+ Pago u otro movimiento</button><button type="button" class="btn" id="ctNuevoPapel" style="flex-basis:100%;">📄 Cargar recibo de papel</button></div>' : ''}
       ${pend ? `<p class="ct-note" style="margin:0 2px 10px;">⏳ ${pend === 1 ? 'Hay 1 registro' : `Hay ${pend} registros`} esperando la firma de otro hermano.</p>` : ''}
-      ${K.error ? '<p class="ct-empty">No se pudieron cargar los registros. Revisá tu conexión; si sigue, falta publicar las reglas nuevas del servidor.</p>' : !K.loaded ? '<p class="ct-empty">Cargando…</p>' : `<div class="ct-list">${items || '<p class="ct-empty">No hay registros en este mes.</p>'}</div>`}
+      ${K.error ? '<p class="ct-empty">No se pudieron cargar los registros. Revisá tu conexión; si sigue, falta publicar las reglas nuevas del servidor.</p>' : !K.loaded ? '<p class="ct-empty">Cargando…</p>' : `<div class="ct-list">${items || '<p class="ct-empty">No hay registros en este mes.</p>'}</div>${vale.some(r => r.estado === 'verificado') ? '<button type="button" class="btn ct-mes" id="ctPdfMes">🖨 PDF del mes para la carpeta (A4)</button>' : ''}`}
       ${!window.CUENTAS_APP && accessCode ? `<p class="ct-note">📲 Cuentas también está como app aparte, con su propio ícono: <a href="cuentas/?codigo=${encodeURIComponent(accessCode)}" target="_blank" rel="noopener">abrir la app de Cuentas</a> y "Agregar a la pantalla principal".</p>` : ''}
       <p class="ct-note">${a.edit ? 'Cada registro lo firman dos hermanos: el que lo rellena y otro que lo verifica. Una vez verificado no se edita; si hubo un error se anula con un motivo.' : 'Podés ver los registros y bajar el S-24 de cada uno. Los cargan los hermanos de Cuentas.'}</p>`;
   }
@@ -222,6 +227,8 @@
     if (mb) { K.month = shiftYm(K.month, Number(mb.dataset.ctm)); render(); return; }
     if (e.target.closest('#ctNuevaDon')) { openNuevo('donacion'); return; }
     if (e.target.closest('#ctNuevoMov')) { openNuevo('pago'); return; }
+    if (e.target.closest('#ctNuevoPapel')) { openNuevo('donacion', null, true); return; }
+    if (e.target.closest('#ctPdfMes')) { bajarPdfMes(K.month, e.target.closest('#ctPdfMes')); return; }
     const it = e.target.closest('[data-ct]');
     if (it) openDetalle(it.dataset.ct);
   });
@@ -256,32 +263,58 @@
   }
   const padHTML = '<div class="ct-pad"><canvas></canvas><span>Firmá con el dedo</span><button type="button">Borrar</button></div>';
 
-  function openNuevo(tipo0, base) {
+  function openNuevo(tipo0, base, papel0) {
     if (!access().edit) return;
     if (base && !puedeCorregir(base)) return;
+    const papel = base ? !!base.papel : !!papel0;
     let tipo = (base && base.tipo) || tipo0 || 'donacion';
+    let foto = (base && base.papel && base.foto) || '';
     const vm = (n) => (n ? String(n).replace('.', ',') : '');
-    const ov = abrirModal(`<h3>${base ? 'Corregir el registro' : 'Registro de transacción'}</h3>
-      ${base ? `<p class="modal-sub">Arreglá lo que esté mal. Se guarda como un registro nuevo, que vuelven a firmar los dos hermanos; el anterior queda anulado como "Corregido" (no se borra).</p>` : ''}
+    const nb = (f) => (base && papel && base[f] && base[f].nombre) || '';
+    const ov = abrirModal(`<h3>${base ? 'Corregir el registro' : papel ? 'Cargar un recibo de papel' : 'Registro de transacción'}</h3>
+      ${base ? `<p class="modal-sub">Arreglá lo que esté mal. Se guarda como un registro nuevo${papel ? '' : ', que vuelven a firmar los dos hermanos'}; el anterior queda anulado como "Corregido" (no se borra).</p>`
+        : papel ? '<p class="modal-sub">Para los S-24 que se hicieron a mano (por ejemplo, de meses anteriores). Copiá los montos, escribí los nombres de los dos que firmaron el papel y agregá una foto del recibo.</p>' : ''}
       <div class="ct-tipos">${Object.keys(TIPOS).map(k => `<button type="button" data-ctt="${k}">${TIPOS[k].label}</button>`).join('')}</div>
       <div class="field"><label for="ctFecha">Fecha</label><input type="date" id="ctFecha" value="${esc((base && base.fecha) || hoy())}"></div>
-      <div class="ct-amt"><span>Donaciones (Obra mundial)</span><input id="ctOm" inputmode="decimal" placeholder="0,00" value="${base ? vm(base.om) : ''}"></div>
-      <div class="ct-amt"><span>Donaciones (Gastos de la congregación)</span><input id="ctGc" inputmode="decimal" placeholder="0,00" value="${base ? vm(base.gc) : ''}"></div>
-      ${[0, 1, 2].map(i => `<div class="ct-amt"><input class="ct-conc" id="ctC${i}" maxlength="60" placeholder="${i === 0 ? 'Concepto (ej.: factura de luz)' : 'Otro concepto (opcional)'}" value="${esc(((base && base.otros) || [])[i] ? base.otros[i].c : '')}"><input id="ctM${i}" inputmode="decimal" placeholder="0,00" value="${((base && base.otros) || [])[i] ? vm(base.otros[i].m) : ''}"></div>`).join('')}
+      <div class="ct-amt" data-solo="don"><span>Donaciones (Obra mundial)</span><input id="ctOm" inputmode="decimal" placeholder="0,00" value="${base ? vm(base.om) : ''}"></div>
+      <div class="ct-amt" data-solo="don"><span>Donaciones (Gastos de la congregación)</span><input id="ctGc" inputmode="decimal" placeholder="0,00" value="${base ? vm(base.gc) : ''}"></div>
+      ${[0, 1, 2].map(i => `<div class="ct-amt" data-solo="otro"><input class="ct-conc" id="ctC${i}" maxlength="60" placeholder="${i === 0 ? 'Concepto (ej.: factura de luz)' : 'Otro concepto (opcional)'}" value="${esc(((base && base.otros) || [])[i] ? base.otros[i].c : '')}"><input id="ctM${i}" inputmode="decimal" placeholder="0,00" value="${((base && base.otros) || [])[i] ? vm(base.otros[i].m) : ''}"></div>`).join('')}
       <div class="ct-amt ct-total"><span>TOTAL</span><b id="ctTotal">${fmt(0)}</b></div>
-      <span class="fl">Rellenado por</span>
+      ${papel ? `<span class="fl">Rellenado por (firmó el papel)</span>
+      ${nombreHTML('ctPor', nb('rellenado'))}
+      <span class="fl">Verificado por (firmó el papel)</span>
+      ${nombreHTML('ctVPor', nb('verificado'))}
+      <span class="fl">Foto del recibo</span>
+      <label class="ct-foto" id="ctFotoBox"><input type="file" accept="image/*" id="ctFoto" hidden>${foto ? `<img src="${esc(foto)}" alt="Foto del recibo">` : '<span>📷 Sacar o elegir la foto</span>'}</label>` : `<span class="fl">Rellenado por</span>
       ${nombreHTML('ctPor', '')}
-      ${padHTML}
+      ${padHTML}`}
       <p class="ct-err" id="ctErr"></p>
-      <div class="ct-foot"><button type="button" class="btn" id="ctCancel">Cancelar</button><button type="button" class="btn btn-primary" id="ctSave">Guardar y pedir verificación</button></div>`);
+      <div class="ct-foot"><button type="button" class="btn" id="ctCancel">Cancelar</button>${papel && !base ? '<button type="button" class="btn" id="ctSaveOtro">Guardar y cargar otro</button>' : ''}<button type="button" class="btn btn-primary" id="ctSave">${papel ? 'Guardar' : 'Guardar y pedir verificación'}</button></div>`);
     const q = (id) => ov.querySelector('#' + id);
-    const pad = padFirma(ov.querySelector('.ct-pad'));
-    const pintarTipo = () => ov.querySelectorAll('[data-ctt]').forEach(b => b.classList.toggle('on', b.dataset.ctt === tipo));
+    const pad = papel ? null : padFirma(ov.querySelector('.ct-pad'));
+    if (papel) q('ctFoto').addEventListener('change', async () => {
+      const file = q('ctFoto').files && q('ctFoto').files[0];
+      if (!file) return;
+      q('ctFotoBox').querySelector('span, img') && (q('ctFotoBox').lastElementChild.outerHTML = '<span>Preparando la foto…</span>');
+      try {
+        foto = await comprimirFoto(file);
+        q('ctFotoBox').lastElementChild.outerHTML = `<img src="${foto}" alt="Foto del recibo">`;
+      } catch (e) { foto = ''; q('ctFotoBox').lastElementChild.outerHTML = '<span>📷 No se pudo leer esa foto. Probá con otra.</span>'; }
+    });
+    // Cada tipo muestra solo lo suyo: la donación, Obra mundial y Gastos; pago, depósito y adelanto, sus conceptos.
+    const pintarTipo = () => {
+      ov.querySelectorAll('[data-ctt]').forEach(b => b.classList.toggle('on', b.dataset.ctt === tipo));
+      ov.querySelectorAll('[data-solo]').forEach(r => { r.style.display = (r.dataset.solo === 'don') === (tipo === 'donacion') ? '' : 'none'; });
+      const c0 = ov.querySelector('#ctC0');
+      if (c0) c0.placeholder = { pago: 'Concepto (ej.: factura de luz)', deposito: 'Concepto (ej.: depósito del banco)', adelanto: 'Concepto (ej.: compra de limpieza)' }[tipo] || c0.placeholder;
+      try { recalc(); } catch (e) { /* al abrir todavía no existe */ }
+    };
     pintarTipo();
     if (base) setTimeout(() => recalc(), 0);
     const leer = () => {
-      const om = parseMonto(q('ctOm').value), gc = parseMonto(q('ctGc').value);
-      const otros = [0, 1, 2].map(i => ({ c: q('ctC' + i).value.trim(), m: parseMonto(q('ctM' + i).value) }));
+      const don = tipo === 'donacion';   // lo que no corresponde al tipo no cuenta (está oculto)
+      const om = don ? parseMonto(q('ctOm').value) : 0, gc = don ? parseMonto(q('ctGc').value) : 0;
+      const otros = don ? [] : [0, 1, 2].map(i => ({ c: q('ctC' + i).value.trim(), m: parseMonto(q('ctM' + i).value) }));
       const malos = [om, gc].concat(otros.map(o => o.m)).some(isNaN);
       const total = Math.round(((om || 0) + (gc || 0) + otros.reduce((n, o) => n + (o.m || 0), 0)) * 100) / 100;
       return { om: om || 0, gc: gc || 0, otros: otros.filter(o => o.c || o.m).map(o => ({ c: o.c, m: o.m || 0 })), total, malos };
@@ -294,21 +327,33 @@
       if (e.target.id === 'ctCancel') ov.remove();
     });
     const err = (m) => { q('ctErr').textContent = m; q('ctErr').style.display = 'block'; };
-    q('ctSave').addEventListener('click', async () => {
+    const guardar = async (otro) => {
       const v = leer();
       const fecha = q('ctFecha').value, nombre = q('ctPor').value.replace(/\s+/g, ' ').trim();
+      const nombre2 = papel ? q('ctVPor').value.replace(/\s+/g, ' ').trim() : '';
       if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha)) return err('Elegí la fecha.');
       if (v.malos) return err('Hay un monto que no se entiende. Escribilo así: 85000 o 85.000,50');
       if (!(v.total > 0)) return err('Cargá al menos un monto.');
       if (v.otros.some(o => o.m && !o.c)) return err('Escribí el concepto de cada monto de "Otro concepto".');
-      if (nombre.length < 3) return err('Escribí el nombre y apellido de quien lo rellena.');
-      if (pad.vacio()) return err('Falta la firma de quien lo rellenó.');
-      const pd = pubDeNombre(nombre);
+      if (nombre.length < 3) return err('Escribí el nombre y apellido de quien lo rellena' + (papel ? 'ó.' : '.'));
+      if (papel) {
+        if (nombre2.length < 3) return err('Escribí el nombre y apellido de quien lo verificó.');
+        if (normNombre(nombre) === normNombre(nombre2)) return err('Lo firman dos hermanos distintos: revisá los nombres.');
+        if (!foto) return err('Falta la foto del recibo.');
+      } else if (pad.vacio()) return err('Falta la firma de quien lo rellenó.');
+      const pd = pubDeNombre(nombre), ahora = new Date().toISOString();
       const id = nuevoId();
-      const reg = { tipo, fecha, om: v.om, gc: v.gc, otros: v.otros, total: v.total, estado: 'pendiente', creadoPor: miEmail(), creadoAt: new Date().toISOString(),
-        rellenado: { nombre, pubId: pd ? pd.id : '', firma: pad.png(), at: new Date().toISOString() }, log: [logItem('rellenado', nombre)] };
+      let reg;
+      if (papel) {
+        const pd2 = pubDeNombre(nombre2), mp = miPub(), yo = (mp && mp.name) || miEmail();
+        reg = { tipo, fecha, om: v.om, gc: v.gc, otros: v.otros, total: v.total, estado: 'verificado', papel: true, foto, creadoPor: miEmail(), creadoAt: ahora,
+          rellenado: { nombre, pubId: pd ? pd.id : '', at: ahora }, verificado: { nombre: nombre2, pubId: pd2 ? pd2.id : '', at: ahora }, log: [logItem('papel', yo)] };
+      } else {
+        reg = { tipo, fecha, om: v.om, gc: v.gc, otros: v.otros, total: v.total, estado: 'pendiente', creadoPor: miEmail(), creadoAt: ahora,
+          rellenado: { nombre, pubId: pd ? pd.id : '', firma: pad.png(), at: ahora }, log: [logItem('rellenado', nombre)] };
+      }
       if (base) reg.corrige = base.id;
-      q('ctSave').disabled = true;
+      ov.querySelectorAll('.ct-foot .btn').forEach(b => { b.disabled = true; });
       try {
         await docRef(id).set(reg);
         K.lista[id] = Object.assign({ id }, reg);
@@ -321,10 +366,44 @@
           catch (e) { showToast('Ojo: el registro nuevo se guardó, pero el anterior no se pudo anular. Anulalo a mano.'); }
         }
         K.month = fecha.slice(0, 7);
+        if (otro) {
+          // Queda abierta, con la misma fecha, tipo y nombres: solo cambian los montos y la foto.
+          render();
+          ['ctOm', 'ctGc', 'ctC0', 'ctM0', 'ctC1', 'ctM1', 'ctC2', 'ctM2'].forEach(x => { q(x).value = ''; });
+          foto = ''; q('ctFoto').value = ''; q('ctFotoBox').lastElementChild.outerHTML = '<span>📷 Sacar o elegir la foto</span>';
+          recalc(); q('ctErr').style.display = 'none';
+          ov.querySelectorAll('.ct-foot .btn').forEach(b => { b.disabled = false; });
+          showToast('Guardado ✓ Cargá el siguiente');
+          return;
+        }
         ov.remove(); render();
-        showToast(base ? 'Corregido: falta que otro hermano verifique el nuevo' : 'Guardado: falta que otro hermano lo verifique');
+        showToast(base ? (papel ? 'Corregido ✓' : 'Corregido: falta que otro hermano verifique el nuevo') : papel ? 'Recibo de papel guardado ✓' : 'Guardado: falta que otro hermano lo verifique');
         openDetalle(id);
-      } catch (e) { q('ctSave').disabled = false; err('No se pudo guardar (' + ((e && e.code) || 'error') + '). Revisá tu conexión.'); }
+      } catch (e) { ov.querySelectorAll('.ct-foot .btn').forEach(b => { b.disabled = false; }); err('No se pudo guardar (' + ((e && e.code) || 'error') + '). Revisá tu conexión.'); }
+    };
+    q('ctSave').addEventListener('click', () => guardar(false));
+    if (q('ctSaveOtro')) q('ctSaveOtro').addEventListener('click', () => guardar(true));
+  }
+
+  // La foto del recibo de papel: JPEG de hasta 1600 px, que entre cómodo en el registro (< 600 KB).
+  function comprimirFoto(file) {
+    return new Promise((res, rej) => {
+      const url = URL.createObjectURL(file), im = new Image();
+      im.onload = () => {
+        URL.revokeObjectURL(url);
+        const hacer = (max, qq) => {
+          const k = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight));
+          const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k));
+          const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+          return c.toDataURL('image/jpeg', qq);
+        };
+        let d = hacer(1600, 0.72);
+        if (d.length > 600000) d = hacer(1200, 0.62);
+        if (d.length > 600000) d = hacer(900, 0.55);
+        res(d);
+      };
+      im.onerror = () => { URL.revokeObjectURL(url); rej(new Error('foto')); };
+      im.src = url;
     });
   }
 
@@ -336,7 +415,7 @@
     const filas = [['Obra mundial', r.om], ['Gastos de la congregación', r.gc]].filter(x => x[1]).map(([l, v]) => `<div><span>${l}</span><b>${fmt(v)}</b></div>`).join('')
       + (r.otros || []).map(o => `<div><span>${esc(o.c || 'Otro')}</span><b>${fmt(o.m)}</b></div>`).join('');
     const firma = (f, rol) => `<div><small>${rol}</small>${f ? `<img class="ct-firma" src="${esc(f.firma)}" alt="Firma de ${esc(f.nombre)}"><b>${esc(f.nombre)}</b>` : '<span class="ct-chip warn">Falta</span>'}</div>`;
-    const QUE = { rellenado: '✍ Rellenado', verificado: '✓ Verificado', compartido: '📤 Compartido', descargado: '⬇ Descargado', anulado: '✕ Anulado', corregido: '✎ Corregido' };
+    const QUE = { papel: '📄 Cargado de papel', rellenado: '✍ Rellenado', verificado: '✓ Verificado', compartido: '📤 Compartido', descargado: '⬇ Descargado', anulado: '✕ Anulado', corregido: '✎ Corregido' };
     const sh = yaCompartido(r), anula = puedeAnular(r), corrige = puedeCorregir(r);
     const aviso = r.estado === 'anulado' ? (r.reemplazadoPor && K.lista[r.reemplazadoPor] ? '<button type="button" class="btn" id="ctVerNuevo" style="width:100%;margin-bottom:10px;">Ver el registro corregido →</button>' : '')
       : r.corrige ? '<p class="hint" style="font-size:12px;margin:0 0 8px;">✎ Corrige un registro anterior (quedó anulado).</p>' : '';
@@ -344,10 +423,12 @@
       : r.estado !== 'anulado' && !sh && a.edit ? '<p class="hint" style="font-size:12px;line-height:1.45;margin:0 0 8px;">¿Hay un error? Mientras no se comparta, se puede corregir. Después, solo el coordinador o el secretario.</p>' : '';
     const hist = (r.log || []).map(l => `<div><span>${QUE[l.que] || esc(l.que)}</span><b>${esc(l.quien || l.email || '')} · ${esc(ahoraTxt(l.at))}</b></div>`).join('');
     const ov = abrirModal(`<h3>${T.label} · ${esc(fechaCorta(r.fecha))}</h3>
-      <p class="modal-sub">${r.estado === 'verificado' ? '✓ Verificado' : r.estado === 'anulado' ? 'Anulado' : '⏳ Falta que otro hermano lo verifique'}</p>
+      <p class="modal-sub">${r.estado !== 'anulado' && r.papel ? '📄 Recibo de papel' : r.estado === 'verificado' ? '✓ Verificado' : r.estado === 'anulado' ? 'Anulado' : '⏳ Falta que otro hermano lo verifique'}</p>
       ${r.estado === 'anulado' ? `<div class="ct-anul"><b>Anulado:</b> ${esc((r.anulado && r.anulado.motivo) || '')}${r.anulado && r.anulado.por ? ' — ' + esc(r.anulado.por) : ''}</div>` : ''}
       <div class="ct-sum">${filas}<div class="t"><span>Total</span><b>${fmt(r.total)}</b></div></div>
-      <div class="ct-firmas">${firma(r.rellenado, 'Rellenado por')}${firma(r.verificado, 'Verificado por')}</div>
+      ${r.papel ? `<div class="ct-firmas"><div><small>Rellenado por</small><b>${esc(r.rellenado && r.rellenado.nombre)}</b></div><div><small>Verificado por</small><b>${esc(r.verificado && r.verificado.nombre)}</b></div></div>
+        <p class="hint" style="font-size:12px;margin:6px 0 0;">📄 Recibo hecho en papel: las firmas están en la foto.</p>${r.foto ? `<img class="ct-fotover" src="${esc(r.foto)}" alt="Foto del recibo de papel">` : ''}`
+        : `<div class="ct-firmas">${firma(r.rellenado, 'Rellenado por')}${firma(r.verificado, 'Verificado por')}</div>`}
       ${aviso}
       ${hist ? `<div class="ct-hist">${hist}</div>` : ''}
       ${nota}
@@ -449,12 +530,108 @@
     montoX: 356, filas: [145.4, 130.6, 116.4, 102.2, 87.9], conceptoX: 40, total: 73.5,
     firma1: [36, 50], firma2: [218, 50], nombre1: [120, 52], nombre2: [302, 52]
   };
+  // Un recibo de papel: la foto, con una línea abajo de qué es y quién lo cargó.
+  async function pdfPapel(r, PDFLib) {
+    const { PDFDocument, StandardFonts, rgb, degrees } = PDFLib;
+    const pdf = await PDFDocument.create();
+    const f = await pdf.embedFont(StandardFonts.Helvetica), fb = await pdf.embedFont(StandardFonts.HelveticaBold);
+    const img = await pdf.embedJpg(r.foto);
+    const W = 396, M = 10, PIE = 26;
+    let w = W - 2 * M, h = w * img.height / img.width;
+    if (h > 540) { h = 540; w = h * img.width / img.height; }
+    const H = h + 2 * M + PIE;
+    const page = pdf.addPage([W, H]);
+    page.drawImage(img, { x: (W - w) / 2, y: M + PIE, width: w, height: h });
+    const corta = (t, mw, size, font) => { let x = String(t); while (x.length > 1 && font.widthOfTextAtSize(x, size) > mw) x = x.slice(0, -1); return x === String(t) ? x : x.slice(0, -1) + '…'; };
+    const gris = rgb(0.3, 0.33, 0.36);
+    page.drawText(corta(`Recibo en papel · ${(TIPOS[r.tipo] || TIPOS.donacion).label} del ${fechaCorta(r.fecha)} · $ ${Number(r.total || 0).toLocaleString('es-AR', { minimumFractionDigits: 2 })}`, W - 2 * M, 8, fb), { x: M, y: M + 13, size: 8, font: fb, color: gris });
+    const carga = (r.log || []).find(l => l.que === 'papel');
+    page.drawText(corta(`Rellenado: ${(r.rellenado && r.rellenado.nombre) || ''} · Verificado: ${(r.verificado && r.verificado.nombre) || ''}${carga && carga.quien ? ' · Cargado en la app por ' + carga.quien : ''}`, W - 2 * M, 7, f), { x: M, y: M + 3, size: 7, font: f, color: gris });
+    if (r.estado === 'anulado') {
+      page.drawText('ANULADO', { x: W / 2 - 100, y: M + PIE + h / 2 - 20, size: 42, font: fb, color: rgb(0.75, 0.1, 0.1), opacity: 0.4, rotate: degrees(18) });
+    }
+    return pdf.save();
+  }
+
+  // El mes para la carpeta: los recibos verificados, por fecha, "pegados" en hojas A4 (tamaño real del S-24).
+  async function generarPdfMes(ym) {
+    const PDFLib = await loadPdfLib();
+    const { PDFDocument, StandardFonts, rgb } = PDFLib;
+    const todos = delMes(ym);
+    const regs = todos.filter(r => r.estado === 'verificado').sort((a, b) => (a.fecha + (a.creadoAt || '')).localeCompare(b.fecha + (b.creadoAt || '')));
+    if (!regs.length) throw new Error('No hay recibos verificados en este mes');
+    const out = await PDFDocument.create();
+    const f = await out.embedFont(StandardFonts.Helvetica), fb = await out.embedFont(StandardFonts.HelveticaBold);
+    const A4 = [595.28, 841.89], M = 36, GAP = 16;
+    const [y0, m0] = ym.split('-').map(Number);
+    const mes = MESES[m0 - 1].replace(/^./, c => c.toUpperCase()) + ' ' + y0;
+    const cong = (data && data.settings && data.settings.congregationName) || '';
+    const tinta = rgb(0.13, 0.17, 0.2), gris = rgb(0.42, 0.46, 0.5), linea = rgb(0.72, 0.75, 0.78);
+    const suma = (t) => regs.filter(r => t.includes(r.tipo)).reduce((n, r) => n + (r.total || 0), 0);
+    const plata = (n) => '$ ' + Number(n).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const pages = [];
+    let page, y;
+    const nueva = () => {
+      page = out.addPage(A4); pages.push(page);
+      y = A4[1] - M;
+      if (pages.length > 1) { page.drawText(`Cuentas · ${mes}${cong ? ' · ' + cong : ''}`, { x: M, y: y - 9, size: 9, font: fb, color: gris }); y -= 22; }
+    };
+    nueva();
+    page.drawText(`Cuentas · ${mes}`, { x: M, y: y - 16, size: 16, font: fb, color: tinta });
+    if (cong) page.drawText(cong, { x: A4[0] - M - f.widthOfTextAtSize(cong, 10), y: y - 14, size: 10, font: f, color: gris });
+    y -= 34;
+    page.drawText(`Donaciones: ${plata(suma(['donacion']))}   ·   Pagos y adelantos: ${plata(suma(['pago', 'adelanto']))}   ·   Depósitos: ${plata(suma(['deposito']))}`, { x: M, y, size: 9.5, font: f, color: tinta });
+    y -= 14;
+    const pend = todos.filter(r => r.estado === 'pendiente').length, anul = todos.filter(r => r.estado === 'anulado').length, pap = regs.filter(r => r.papel).length;
+    const notas = [`${regs.length} ${regs.length === 1 ? 'recibo' : 'recibos'}${pap ? ` (${pap} de papel, en foto)` : ''}, por fecha`];
+    if (pend) notas.push(`no incluye ${pend} sin verificar`);
+    if (anul) notas.push(`ni ${anul} ${anul === 1 ? 'anulado' : 'anulados'}`);
+    page.drawText(notas.join(', ') + '.', { x: M, y, size: 8.5, font: f, color: gris });
+    y -= GAP + 4;
+    const maxW = A4[0] - 2 * M;
+    for (const r of regs) {
+      const [ep] = await out.embedPdf(await generarPdf(r));
+      const k = Math.min(1, maxW / ep.width, 340 / ep.height);   // una foto alta no ocupa la hoja entera
+      const w = ep.width * k, h = ep.height * k;
+      if (y - h < M + 18) nueva();
+      const x = (A4[0] - w) / 2;
+      page.drawRectangle({ x: x - 4, y: y - h - 4, width: w + 8, height: h + 8, borderColor: linea, borderWidth: 0.6, borderDashArray: [3, 3] });
+      page.drawPage(ep, { x, y: y - h, width: w, height: h });
+      y -= h + GAP;
+    }
+    pages.forEach((pg, i) => {
+      const t = `${cong ? cong + ' · ' : ''}Cuentas ${mes} · hoja ${i + 1} de ${pages.length}`;
+      pg.drawText(t, { x: (A4[0] - f.widthOfTextAtSize(t, 8)) / 2, y: 18, size: 8, font: f, color: gris });
+    });
+    return out.save();
+  }
+  async function bajarPdfMes(ym, btn) {
+    const txt = btn ? btn.textContent : '';
+    if (btn) { btn.disabled = true; btn.textContent = 'Armando el PDF…'; }
+    try {
+      const bytes = await generarPdfMes(ym);
+      const name = `Cuentas ${ym}.pdf`;
+      const blob = new Blob([bytes], { type: 'application/pdf' });
+      K.lastPdf = { name, size: blob.size };
+      const url = URL.createObjectURL(blob);
+      const aEl = document.createElement('a'); aEl.href = url; aEl.download = name; document.body.appendChild(aEl); aEl.click(); aEl.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      showToast('Listo: ' + name + ' (A4, para imprimir)');
+    } catch (e) { showToast((e && e.message) || 'No se pudo armar el PDF'); }
+    if (btn) { btn.disabled = false; btn.textContent = txt; }
+  }
+  window.cuentasPdfMes = generarPdfMes;
+
   async function generarPdf(r) {
     const PDFLib = await loadPdfLib();
     const { PDFDocument, StandardFonts, rgb, degrees } = PDFLib;
-    const res = await fetch(S24_URL);
-    if (!res.ok) throw new Error('No se encontró el formulario S-24');
-    const pdf = await PDFDocument.load(await res.arrayBuffer());
+    if (r.papel) return pdfPapel(r, PDFLib);
+    if (!K.s24) {
+      const res = await fetch(S24_URL);
+      if (!res.ok) throw new Error('No se encontró el formulario S-24');
+      K.s24 = new Uint8Array(await res.arrayBuffer());
+    }
+    const pdf = await PDFDocument.load(K.s24.slice(0));
     const page = pdf.getPages()[0];
     const f = await pdf.embedFont(StandardFonts.Helvetica), fb = await pdf.embedFont(StandardFonts.HelveticaBold);
     const ink = rgb(0.08, 0.2, 0.55);
